@@ -1,0 +1,415 @@
+---
+/**
+ * Hero con scroll: una ciudad en 3D (Three.js) cuya cámara avanza por cuatro escenas
+ * mientras el texto de cada paso entra. Sin WebGL o con "reducir movimiento" se queda
+ * como una escena fija y el texto se lee igual.
+ */
+const steps = [
+  {
+    eyebrow: 'Gratis · Hecho en RD 🇩🇴',
+    title: "¿Pa' dónde vas?",
+    text: 'Rutas RD te dice qué concho, guagua, OMSA o Metro coger, cuánto cuesta el pasaje hoy y cuánto vas a tardar.',
+    cta: true,
+  },
+  {
+    eyebrow: 'Rutas',
+    title: 'Ida y vuelta, por donde pasa de verdad',
+    text: 'Carritos, guaguas, voladoras, OMSA y Metro en un solo mapa, con la esquina exacta donde se coge el carro.',
+  },
+  {
+    eyebrow: 'Pasaje y tiempo',
+    title: 'RD$35 hoy. Unos 25 minutos.',
+    text: 'Cada pasaje dice de dónde viene: oficial o confirmado por la comunidad. El tiempo se calcula con viajes reales.',
+  },
+  {
+    eyebrow: 'Seguridad',
+    title: 'Mira las alertas antes de subirte',
+    text: 'Si en una ruta se han reportado robos o cobros abusivos a cierta hora, lo verás en la ficha. Caducan a los 45 días.',
+  },
+];
+---
+
+<section class="scrolly" id="inicio" aria-label="Qué es Rutas RD">
+  <div class="stage">
+    <canvas class="city" aria-hidden="true"></canvas>
+    <div class="chip chip-fare" data-anchor="fare" aria-hidden="true">
+      <span class="chip-badge">K9</span> RD$35 · ~25 min
+    </div>
+    <div class="chip chip-alert" data-anchor="alert" aria-hidden="true">⚠️ Robos reportados · 8–10 p. m.</div>
+    <div class="progress" aria-hidden="true">
+      {steps.map((_, i) => <span data-dot={i}></span>)}
+    </div>
+  </div>
+
+  <div class="steps">
+    {
+      steps.map((s, i) => (
+        <div class="step" data-step={i}>
+          <div class="step-card">
+            <p class="eyebrow">{s.eyebrow}</p>
+            {i === 0 ? <h1>{s.title}</h1> : <h2>{s.title}</h2>}
+            <p class="lead">{s.text}</p>
+            {s.cta && (
+              <div class="actions">
+                <a class="btn btn-primary" href="#descargar">Descargar la app</a>
+                <a class="btn btn-ghost" href="#como-funciona">Cómo funciona</a>
+              </div>
+            )}
+          </div>
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .scrolly { position: relative; }
+  .stage {
+    position: sticky; top: 64px; height: calc(100svh - 64px); overflow: hidden;
+    background: radial-gradient(120% 90% at 70% 30%, var(--primary-soft), var(--bg) 70%);
+  }
+  .city { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+  .steps { position: relative; margin-top: calc(-100svh + 64px); }
+  .step { min-height: calc(100svh - 64px); display: flex; align-items: center; padding: 2rem 0; pointer-events: none; }
+  .step-card {
+    pointer-events: auto; width: min(100% - 2.5rem, 520px); margin-left: max(1.25rem, calc((100vw - var(--max)) / 2));
+    padding: 1.75rem; border-radius: var(--radius-lg);
+    background: color-mix(in srgb, var(--surface) 82%, transparent);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border); box-shadow: var(--shadow);
+    opacity: 0.25; transform: translateY(24px); transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+  .step.is-active .step-card { opacity: 1; transform: none; }
+  .step h1 { font-size: clamp(2.4rem, 6vw, 4rem); }
+  .step .lead { margin: 0; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+
+  .chip {
+    position: absolute; left: 0; top: 0; z-index: 1; display: inline-flex; align-items: center; gap: 0.5rem;
+    padding: 0.5rem 0.9rem; border-radius: 999px; white-space: nowrap; font-weight: 700; font-size: 0.9rem;
+    background: var(--surface); color: var(--ink); border: 1px solid var(--border); box-shadow: var(--shadow);
+    opacity: 0; transition: opacity 0.4s ease; will-change: transform; pointer-events: none;
+  }
+  .chip.is-visible { opacity: 1; }
+  .chip-alert { background: color-mix(in srgb, var(--danger) 14%, var(--surface)); }
+  .chip-badge {
+    display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px;
+    background: var(--primary); color: var(--on-primary); font-size: 0.75rem; font-weight: 800;
+  }
+
+  .progress {
+    position: absolute; right: 1.25rem; top: 50%; transform: translateY(-50%);
+    display: grid; gap: 0.6rem; z-index: 1;
+  }
+  .progress span { width: 8px; height: 8px; border-radius: 999px; background: var(--border); transition: all 0.3s ease; }
+  .progress span.is-active { height: 26px; background: var(--primary); }
+
+  @media (max-width: 760px) {
+    .step { align-items: flex-end; padding-bottom: 1.25rem; }
+    .step-card { margin-inline: auto; padding: 1.25rem; }
+    .progress { right: 0.6rem; }
+    .chip { font-size: 0.8rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .step-card, .chip, .progress span { transition: none; }
+    .step-card { opacity: 1; transform: none; }
+  }
+</style>
+
+<script>
+  import * as THREE from 'three';
+
+  const root = document.querySelector<HTMLElement>('.scrolly');
+  const canvas = root?.querySelector<HTMLCanvasElement>('canvas.city');
+  if (root && canvas) init(root, canvas);
+
+  function init(root: HTMLElement, canvas: HTMLCanvasElement) {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    const stepEls = [...root.querySelectorAll<HTMLElement>('.step')];
+    const dots = [...root.querySelectorAll<HTMLElement>('[data-dot]')];
+    const chips = {
+      fare: root.querySelector<HTMLElement>('[data-anchor="fare"]')!,
+      alert: root.querySelector<HTMLElement>('[data-anchor="alert"]')!,
+    };
+
+    // Paso activo: también funciona sin WebGL.
+    let activeStep = 0;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) {
+            activeStep = Number((e.target as HTMLElement).dataset.step);
+            stepEls.forEach((el, i) => el.classList.toggle('is-active', i === activeStep));
+            dots.forEach((el, i) => el.classList.toggle('is-active', i === activeStep));
+          }
+        }
+      },
+      { rootMargin: '-45% 0px -45% 0px' },
+    );
+    stepEls.forEach((el) => io.observe(el));
+    stepEls[0]?.classList.add('is-active');
+    dots[0]?.classList.add('is-active');
+
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' });
+    } catch {
+      return; // sin WebGL: queda el fondo en degradado y el texto
+    }
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+
+    const css = () => getComputedStyle(document.documentElement);
+    const color = (name: string) => new THREE.Color(css().getPropertyValue(name).trim() || '#888');
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(40, 1, 0.5, 400);
+
+    const hemi = new THREE.HemisphereLight(0xffffff, 0x8899aa, 1.6);
+    const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+    sun.position.set(30, 60, 20);
+    scene.add(hemi, sun);
+
+    // Suelo y manzanas (calles cada 10 unidades, manzanas de 7×7).
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(220, 220), new THREE.MeshStandardMaterial({ roughness: 1 }));
+    ground.rotation.x = -Math.PI / 2;
+    scene.add(ground);
+
+    const blockGeo = new THREE.BoxGeometry(7, 1, 7);
+    blockGeo.translate(0, 0.5, 0);
+    const blockMat = new THREE.MeshStandardMaterial({ roughness: 0.9 });
+    const coords: number[] = [];
+    for (let x = -55; x <= 55; x += 10) for (let z = -55; z <= 55; z += 10) coords.push(x, z);
+    const blocks = new THREE.InstancedMesh(blockGeo, blockMat, coords.length / 2);
+    const m = new THREE.Matrix4();
+    let seed = 7;
+    const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    for (let i = 0; i < coords.length / 2; i++) {
+      const h = 0.5 + rand() * rand() * 3.6;
+      m.makeScale(1, h, 1).setPosition(coords[i * 2], 0, coords[i * 2 + 1]);
+      blocks.setMatrixAt(i, m);
+    }
+    scene.add(blocks);
+
+    // Rutas: ida (tubo sólido) y vuelta (puntos), con carritos que las recorren.
+    const P = (x: number, z: number) => new THREE.Vector3(x, 0.35, z);
+    const curve = (pts: THREE.Vector3[]) => new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.08);
+    const routes = [
+      { css: '--primary', pts: [P(-60, 30), P(-20, 30), P(-20, 10), P(0, 10), P(0, -10), P(20, -10), P(20, -30), P(60, -30)] },
+      { css: '--accent', pts: [P(-60, -20), P(-30, -20), P(-30, -40), P(10, -40), P(10, 20), P(40, 20), P(40, 60)] },
+      { css: '--warning', pts: [P(-40, 60), P(-40, 40), P(30, 40), P(30, 0), P(60, 0)] },
+    ].map((r) => {
+      const ida = curve(r.pts);
+      const vuelta = curve(r.pts.map((p) => p.clone().add(new THREE.Vector3(1.3, 0, 1.3))));
+      const mat = new THREE.MeshStandardMaterial({ emissiveIntensity: 0.35, roughness: 0.5 });
+      const tube = new THREE.Mesh(new THREE.TubeGeometry(ida, 240, 0.45, 8), mat);
+      const dashMat = new THREE.MeshStandardMaterial({ roughness: 0.5 });
+      const dashes = new THREE.InstancedMesh(new THREE.SphereGeometry(0.28, 8, 6), dashMat, 120);
+      for (let i = 0; i < 120; i++) dashes.setMatrixAt(i, m.makeTranslation(vuelta.getPointAt(i / 119)));
+      scene.add(tube, dashes);
+      return { css: r.css, ida, vuelta, mat, dashMat };
+    });
+
+    const carGeo = new THREE.BoxGeometry(1.9, 1.1, 1);
+    carGeo.translate(0, 0.55, 0);
+    const cars = routes.flatMap((r, ri) =>
+      [0, 0.33, 0.66].map((offset, k) => {
+        const mat = new THREE.MeshStandardMaterial({ roughness: 0.4 });
+        const mesh = new THREE.Mesh(carGeo, mat);
+        scene.add(mesh);
+        return { mesh, mat, route: r, t: offset + ri * 0.1, speed: 0.018 + k * 0.004, back: k === 1 };
+      }),
+    );
+
+    // Paradas y la zona con alerta.
+    const pinMat = new THREE.MeshStandardMaterial({ roughness: 0.4 });
+    const pinGeo = new THREE.CylinderGeometry(0.25, 0.25, 3, 8);
+    pinGeo.translate(0, 1.5, 0);
+    const headGeo = new THREE.SphereGeometry(0.9, 16, 12);
+    headGeo.translate(0, 3.4, 0);
+    const stops = [P(0, 10), P(-20, 30), P(20, -10), P(10, -40), P(30, 40)];
+    for (const s of stops) {
+      const pin = new THREE.Group();
+      pin.add(new THREE.Mesh(pinGeo, pinMat), new THREE.Mesh(headGeo, pinMat));
+      pin.position.copy(s);
+      scene.add(pin);
+    }
+    const anchors = { fare: P(0, 10).setY(5.2), alert: P(20, -30).setY(3) };
+    const ringMat = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false });
+    const ring = new THREE.Mesh(new THREE.RingGeometry(2.2, 3.2, 48), ringMat);
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.copy(anchors.alert).setY(0.4);
+    scene.add(ring);
+
+    function applyTheme() {
+      const bg = color('--bg');
+      scene.fog = new THREE.Fog(bg, 70, 190);
+      (ground.material as THREE.MeshStandardMaterial).color = bg.clone().lerp(color('--border'), 0.35);
+      blockMat.color = color('--surface').lerp(color('--border'), 0.25);
+      for (const r of routes) {
+        const c = color(r.css);
+        r.mat.color = c;
+        r.mat.emissive = c;
+        r.dashMat.color = c.clone().lerp(bg, 0.25);
+      }
+      cars.forEach((c, i) => (c.mat.color = i % 2 ? color('--ink') : color(c.route.css).lerp(color('--ink'), 0.25)));
+      pinMat.color = color('--ink');
+      ringMat.color = color('--danger');
+      hemi.intensity = matchMedia('(prefers-color-scheme: dark)').matches ? 0.9 : 1.6;
+    }
+    applyTheme();
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+      applyTheme();
+      draw();
+    });
+
+    // Cámara: una toma por paso; entre pasos se interpola con el scroll.
+    // look: escritorio (texto a la izquierda → el punto de interés queda a la derecha);
+    // lookP: móvil vertical (texto abajo → el punto de interés queda arriba).
+    const shots = [
+      { pos: new THREE.Vector3(0, 78, 82), look: new THREE.Vector3(-14, 0, 4), lookP: new THREE.Vector3(0, 0, 14) },
+      { pos: new THREE.Vector3(-50, 36, 52), look: new THREE.Vector3(-24, 0, 20), lookP: new THREE.Vector3(-12, 0, 26) },
+      { pos: new THREE.Vector3(12, 22, 34), look: new THREE.Vector3(-9, 0, 12), lookP: new THREE.Vector3(5, 0, 18) },
+      { pos: new THREE.Vector3(40, 38, 4), look: new THREE.Vector3(10, 0, -20), lookP: new THREE.Vector3(20, 0, -18) },
+    ];
+    let portrait = false;
+    const camPos = shots[0].pos.clone();
+    const camLook = shots[0].look.clone();
+    const targetPos = new THREE.Vector3();
+    const targetLook = new THREE.Vector3();
+    const ease = (x: number) => x * x * (3 - 2 * x);
+
+    function scrollProgress() {
+      const r = root.getBoundingClientRect();
+      const total = r.height - innerHeight;
+      return total > 0 ? Math.min(Math.max(-r.top / total, 0), 1) : 0;
+    }
+    function shotAt(p: number) {
+      const f = p * (shots.length - 1);
+      const i = Math.min(Math.floor(f), shots.length - 2);
+      const k = ease(f - i);
+      targetPos.lerpVectors(shots[i].pos, shots[i + 1].pos, k);
+      targetLook.lerpVectors(portrait ? shots[i].lookP : shots[i].look, portrait ? shots[i + 1].lookP : shots[i + 1].look, k);
+    }
+
+    function resize() {
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (!w || !h) return;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      // En móvil (vertical) se aleja un poco para que quepa la ciudad.
+      portrait = w < h;
+      camera.fov = portrait ? 58 : 40;
+      camera.updateProjectionMatrix();
+    }
+    new ResizeObserver(() => {
+      resize();
+      draw();
+    }).observe(canvas);
+    resize();
+
+    const v = new THREE.Vector3();
+    function placeChips() {
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      for (const key of ['fare', 'alert'] as const) {
+        const el = chips[key];
+        v.copy(anchors[key]).project(camera);
+        // Se mantiene dentro de la pantalla (la etiqueta mide hasta ~260 px).
+        const half = Math.min(el.offsetWidth / 2 + 8, w / 2);
+        const x = Math.min(Math.max((v.x * 0.5 + 0.5) * w, half), w - half);
+        const y = Math.max((-v.y * 0.5 + 0.5) * h, el.offsetHeight * 1.3);
+        const wanted = key === 'fare' ? activeStep === 2 : activeStep === 3;
+        el.classList.toggle('is-visible', wanted && v.z < 1);
+        el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -120%)`;
+      }
+    }
+
+    const tangent = new THREE.Vector3();
+    function updateCars(dt: number) {
+      for (const c of cars) {
+        c.t = (((c.t + dt * c.speed) % 1) + 1) % 1; // siempre en [0, 1)
+        const t = c.back ? 1 - c.t : c.t;
+        const path = c.back ? c.route.vuelta : c.route.ida;
+        c.mesh.position.copy(path.getPointAt(t));
+        path.getTangentAt(t, tangent);
+        if (c.back) tangent.negate();
+        c.mesh.rotation.y = Math.atan2(-tangent.z, tangent.x);
+      }
+    }
+
+    function draw() {
+      camera.position.copy(camPos);
+      camera.lookAt(camLook);
+      renderer.render(scene, camera);
+      placeChips();
+    }
+
+    // Estado inicial.
+    shotAt(scrollProgress());
+    camPos.copy(targetPos);
+    camLook.copy(targetLook);
+    updateCars(0);
+    draw();
+
+    let visible = true;
+    let raf = 0;
+    let last = performance.now();
+    let time = 0;
+    let running = false;
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible && !running && !reduce.matches) {
+        last = performance.now();
+        loop();
+      }
+    }).observe(canvas);
+
+    if (reduce.matches) {
+      // Sin animación: la cámara salta a la toma del paso al hacer scroll.
+      addEventListener('scroll', () => {
+        shotAt(scrollProgress());
+        camPos.copy(targetPos);
+        camLook.copy(targetLook);
+        draw();
+      }, { passive: true });
+      return;
+    }
+
+    function loop() {
+      cancelAnimationFrame(raf);
+      running = true;
+      raf = requestAnimationFrame((now) => {
+        if (!visible || document.hidden) {
+          running = false;
+          return;
+        }
+        const dt = Math.min(Math.max((now - last) / 1000, 0), 0.05);
+        last = now;
+        time += dt;
+        shotAt(scrollProgress());
+        const k = 1 - Math.pow(0.0015, dt); // seguimiento suave e independiente de los fps
+        camPos.lerp(targetPos, k);
+        camLook.lerp(targetLook, k);
+        updateCars(dt);
+        const pulse = (time * 0.8) % 1;
+        ring.scale.setScalar(1 + pulse * 1.8);
+        ringMat.opacity = 0.85 * (1 - pulse);
+        draw();
+        loop();
+      });
+    }
+    // Si el bucle se detuvo (pestaña oculta, canvas fuera de pantalla), se reanuda al volver o al hacer scroll.
+    const wake = () => {
+      if (running || document.hidden || !visible) return;
+      last = performance.now();
+      loop();
+    };
+    document.addEventListener('visibilitychange', wake);
+    addEventListener('scroll', wake, { passive: true });
+    addEventListener('focus', wake);
+    loop();
+  }
+</script>

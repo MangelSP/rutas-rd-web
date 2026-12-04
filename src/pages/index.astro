@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { SITE } from '../site';
+import CityScroll from '../components/CityScroll.astro';
 
 const modes = [
   { icon: '🚗', title: 'Carritos y conchos', text: 'Cada ruta con su ida y su vuelta dibujadas en el mapa, y la esquina exacta donde se coge el carro.' },
@@ -24,52 +25,57 @@ const hasStores = Boolean(SITE.appStoreUrl || SITE.playStoreUrl);
 ---
 
 <Base>
-  <section class="hero">
-    <div class="container hero-grid">
-      <div>
-        <span class="pill">Gratis · Hecho en RD 🇩🇴</span>
-        <h1>¿Pa' dónde vas?</h1>
-        <p class="lead">
-          Rutas RD te dice qué concho, guagua, OMSA o Metro coger, cuánto cuesta el pasaje hoy y cuánto vas a tardar.
-          Con datos de la comunidad y alertas para moverte más seguro.
-        </p>
-        <div class="actions">
-          <a class="btn btn-primary" href="#descargar">Descargar la app</a>
-          <a class="btn btn-ghost" href="#funciones">Ver funciones</a>
-        </div>
-      </div>
-      <div class="phone" aria-hidden="true">
-        <div class="phone-screen">
-          <div class="search">¿Pa' dónde vas?</div>
-          <svg class="map" viewBox="0 0 260 300">
-            <rect width="260" height="300" fill="var(--primary-soft)" />
-            <path d="M0 210 L260 150 M60 0 L110 300 M0 80 L260 110" stroke="var(--border)" stroke-width="10" fill="none" />
-            <path d="M30 250 C80 220 90 170 130 150 S200 90 230 50" stroke="var(--primary)" stroke-width="6" fill="none" stroke-linecap="round" />
-            <path d="M40 262 C90 232 100 182 140 162 S210 102 240 62" stroke="var(--accent)" stroke-width="4" fill="none" stroke-dasharray="8 7" stroke-linecap="round" />
-            <circle cx="30" cy="250" r="9" fill="var(--accent)" />
-            <circle cx="230" cy="50" r="9" fill="var(--warning)" />
-          </svg>
-          <div class="sheet">
-            <div class="route-badge">K9</div>
-            <div>
-              <strong>Km 9 → UASD por la 27</strong>
-              <span>Concho · cada 5-10 min</span>
-            </div>
-            <div class="fare">RD$35</div>
+  <CityScroll />
+
+
+  <section id="como-funciona">
+    <div class="container">
+      <p class="eyebrow" data-reveal>Cómo funciona</p>
+      <h2 data-reveal>Empieza en menos de un minuto</h2>
+      <p class="lead" data-reveal>No necesitas cuenta para buscar rutas. Solo para aportar.</p>
+      <ol class="how grid grid-3">
+        <li class="card" data-reveal>
+          <span class="num">1</span>
+          <h3>Abre y busca</h3>
+          <p>Instala la app y entra como invitado. Permite la ubicación y verás las rutas que pasan cerca, o escribe a dónde vas.</p>
+        </li>
+        <li class="card" data-reveal>
+          <span class="num">2</span>
+          <h3>Mira la ficha</h3>
+          <p>Toca una ruta: ida o vuelta, paradas, pasaje con su fuente, frecuencia y alertas de la hora en que vas.</p>
+        </li>
+        <li class="card" data-reveal>
+          <span class="num">3</span>
+          <h3>Regístrate y aporta</h3>
+          <p>En Perfil, entra con Google o Apple. Ya puedes reportar pasajes, paradas o incidentes y sumar reputación.</p>
+        </li>
+      </ol>
+
+      <figure class="demo" data-reveal>
+        {SITE.demoVideoUrl ? (
+          <video controls playsinline preload="metadata" poster={SITE.demoPosterUrl || undefined}>
+            <source src={SITE.demoVideoUrl} type="video/mp4" />
+          </video>
+        ) : (
+          <div class="demo-soon">
+            <span class="play" aria-hidden="true">▶</span>
+            <strong>Video de demostración</strong>
+            <span>Muy pronto: cómo buscar una ruta, registrarte y reportar un pasaje.</span>
           </div>
-        </div>
-      </div>
+        )}
+        <figcaption>Rutas RD en 90 segundos</figcaption>
+      </figure>
     </div>
   </section>
 
   <section id="funciones">
     <div class="container">
       <p class="eyebrow">Funciones</p>
-      <h2>Todo el transporte en un solo mapa</h2>
+      <h2 data-reveal>Todo el transporte en un solo mapa</h2>
       <p class="lead">Incluye lo que otras apps no tienen: los carritos, las voladoras y los motoconchos.</p>
       <div class="grid grid-3" style="margin-top:2rem">
         {modes.map((m) => (
-          <article class="card">
+          <article class="card" data-reveal>
             <div class="icon" aria-hidden="true">{m.icon}</div>
             <h3>{m.title}</h3>
             <p>{m.text}</p>
@@ -81,7 +87,7 @@ const hasStores = Boolean(SITE.appStoreUrl || SITE.playStoreUrl);
 
   <section class="band">
     <div class="container grid grid-2">
-      <article class="card">
+      <article class="card" data-reveal>
         <div class="icon" aria-hidden="true">💵</div>
         <h3>Pasajes al día</h3>
         <p>
@@ -89,7 +95,7 @@ const hasStores = Boolean(SITE.appStoreUrl || SITE.playStoreUrl);
           tiempo sin confirmarse, te lo avisamos.
         </p>
       </article>
-      <article class="card">
+      <article class="card" data-reveal>
         <div class="icon" aria-hidden="true">⏱️</div>
         <h3>Cuánto vas a tardar</h3>
         <p>
@@ -97,7 +103,7 @@ const hasStores = Boolean(SITE.appStoreUrl || SITE.playStoreUrl);
           tienen horario, así que te damos la frecuencia aproximada.
         </p>
       </article>
-      <article class="card">
+      <article class="card" data-reveal>
         <div class="icon" aria-hidden="true">⚠️</div>
         <h3>Alertas de seguridad</h3>
         <p>
@@ -105,7 +111,7 @@ const hasStores = Boolean(SITE.appStoreUrl || SITE.playStoreUrl);
           Las alertas pierden peso con los días y caducan a los 45.
         </p>
       </article>
-      <article class="card">
+      <article class="card" data-reveal>
         <div class="icon" aria-hidden="true">🎙️</div>
         <h3>Asistente que no inventa</h3>
         <p>
@@ -125,10 +131,10 @@ const hasStores = Boolean(SITE.appStoreUrl || SITE.playStoreUrl);
         aprobado suma reputación a tu perfil.
       </p>
       <div class="grid grid-3" style="margin-top:2rem">
-        <article class="card"><h3>💵 Pasaje</h3><p>¿Te cobraron otro precio? Repórtalo. Cuando varias personas coinciden, se actualiza.</p></article>
-        <article class="card"><h3>📍 Parada</h3><p>Marca una parada de motoconcho o una esquina donde se coge el carro.</p></article>
-        <article class="card"><h3>🛡️ Seguridad</h3><p>Avisa de un robo o un cobro abusivo. Se revisa antes de publicar datos sensibles.</p></article>
-        <article class="card"><h3>🗺️ Ruta nueva</h3><p>¿Falta tu ruta? Grábala con el GPS mientras viajas y la revisamos.</p></article>
+        <article class="card" data-reveal><h3>💵 Pasaje</h3><p>¿Te cobraron otro precio? Repórtalo. Cuando varias personas coinciden, se actualiza.</p></article>
+        <article class="card" data-reveal><h3>📍 Parada</h3><p>Marca una parada de motoconcho o una esquina donde se coge el carro.</p></article>
+        <article class="card" data-reveal><h3>🛡️ Seguridad</h3><p>Avisa de un robo o un cobro abusivo. Se revisa antes de publicar datos sensibles.</p></article>
+        <article class="card" data-reveal><h3>🗺️ Ruta nueva</h3><p>¿Falta tu ruta? Grábala con el GPS mientras viajas y la revisamos.</p></article>
       </div>
     </div>
   </section>
@@ -170,34 +176,9 @@ const hasStores = Boolean(SITE.appStoreUrl || SITE.playStoreUrl);
 </Base>
 
 <style>
-  .hero { padding: 3.5rem 0 4rem; }
-  .hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 3rem; align-items: center; }
-  .hero h1 { margin-top: 1rem; }
   .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
   .band { background: var(--surface); border-block: 1px solid var(--border); }
   .band .card { box-shadow: none; background: var(--bg); }
-
-  .phone {
-    justify-self: center; width: min(300px, 100%); aspect-ratio: 9 / 18.5;
-    background: var(--ink); border-radius: 44px; padding: 12px; box-shadow: var(--shadow);
-  }
-  .phone-screen { position: relative; height: 100%; border-radius: 34px; overflow: hidden; background: var(--bg); }
-  .map { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .search {
-    position: absolute; z-index: 1; top: 18px; left: 14px; right: 14px; padding: 12px 16px;
-    background: var(--surface); border-radius: 999px; color: var(--muted); font-size: 0.9rem; box-shadow: var(--shadow);
-  }
-  .sheet {
-    position: absolute; left: 10px; right: 10px; bottom: 10px; display: flex; align-items: center; gap: 10px;
-    padding: 14px; background: var(--surface); border-radius: 22px; box-shadow: var(--shadow); font-size: 0.8rem;
-  }
-  .sheet strong { display: block; font-size: 0.85rem; }
-  .sheet span { color: var(--muted); }
-  .route-badge {
-    flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
-    background: var(--primary); color: var(--on-primary); font-weight: 800;
-  }
-  .fare { margin-left: auto; font-weight: 800; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
 
   .download { text-align: center; }
   .download .lead { margin-inline: auto; }
@@ -208,8 +189,25 @@ const hasStores = Boolean(SITE.appStoreUrl || SITE.playStoreUrl);
   .faq summary { cursor: pointer; font-weight: 700; }
   .faq details p { margin-top: 0.6rem; }
 
-  @media (max-width: 860px) {
-    .hero-grid { grid-template-columns: 1fr; }
-    .phone { width: min(260px, 80%); }
+  .how { list-style: none; padding: 0; margin: 2rem 0 0; }
+  .how .num {
+    display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; margin-bottom: 0.9rem;
+    background: var(--primary); color: var(--on-primary); font-weight: 800;
   }
+  .demo { margin: 2.5rem 0 0; }
+  .demo video, .demo-soon {
+    width: 100%; aspect-ratio: 16 / 9; border-radius: var(--radius-lg); border: 1px solid var(--border);
+    background: var(--surface); box-shadow: var(--shadow); display: block;
+  }
+  .demo-soon {
+    display: grid; place-content: center; justify-items: center; gap: 0.5rem; text-align: center; padding: 1.5rem;
+    background: radial-gradient(80% 80% at 50% 40%, var(--primary-soft), var(--surface));
+    color: var(--muted);
+  }
+  .demo-soon strong { color: var(--ink); font-size: 1.25rem; }
+  .play {
+    display: grid; place-items: center; width: 72px; height: 72px; border-radius: 999px; margin-bottom: 0.5rem;
+    background: var(--primary); color: var(--on-primary); font-size: 1.6rem; padding-left: 6px;
+  }
+  .demo figcaption { text-align: center; color: var(--muted); margin-top: 0.75rem; }
 </style>

@@ -11,4 +11,7 @@ export const SITE = {
   /** Se rellenan cuando la app esté publicada en las tiendas. */
   appStoreUrl: '',
   playStoreUrl: '',
+  /** Video de demostración (MP4 en public/ o URL). Vacío = se muestra "Próximamente". */
+  demoVideoUrl: '',
+  demoPosterUrl: '',
 };

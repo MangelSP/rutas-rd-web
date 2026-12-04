@@ -28,6 +28,7 @@ const year = new Date().getFullYear();
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:locale" content="es_DO" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
   <body>
     <a class="skip" href="#contenido">Saltar al contenido</a>
@@ -65,5 +66,23 @@ const year = new Date().getFullYear();
         </nav>
       </div>
     </footer>
+    <script>
+      const els = document.querySelectorAll<HTMLElement>('[data-reveal]');
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (e.isIntersecting) {
+              e.target.classList.add('is-revealed');
+              io.unobserve(e.target);
+            }
+          }
+        },
+        { rootMargin: '0px 0px -10% 0px' },
+      );
+      els.forEach((el, i) => {
+        el.style.transitionDelay = `${(i % 3) * 80}ms`;
+        io.observe(el);
+      });
+    </script>
   </body>
 </html>
