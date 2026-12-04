@@ -58,8 +58,9 @@ import { SITE } from '../site';
           <td>Cuando reportas un incidente</td>
           <td>
             Tipo de incidente, ruta o lugar, franja horaria y, si decides añadirlos, placa, ficha, color o modelo del vehículo
-            y una foto. Los reportes con placa, ficha o foto los revisa una persona antes de publicarse. A las fotos les
-            quitamos los metadatos (EXIF y GPS). Todo reporte de seguridad caduca a los 45 días.
+            y una foto. La app reduce y recomprime la foto antes de subirla. Los reportes con placa, ficha o foto los revisa
+            una persona antes de publicarse; las fotos no se muestran públicamente y se borran si el reporte se rechaza o
+            se edita. Todo reporte de seguridad caduca a los 45 días.
           </td>
         </tr>
         <tr>
@@ -71,9 +72,10 @@ import { SITE } from '../site';
           <td>Preguntas al asistente</td>
           <td>Cuando usas el asistente</td>
           <td>
-            El texto de tu pregunta (la voz se convierte a texto en tu propio teléfono) y, si lo permites, tu ubicación
-            aproximada. Guardamos un registro de la consulta (texto, herramientas usadas, tiempos) para limitar el uso diario
-            y mejorar las respuestas.
+            Si preguntas por voz, el audio se graba en tu teléfono y se envía a nuestro servidor para convertirlo en texto;
+            el audio no se guarda y se descarta al terminar la transcripción. Después tratamos el texto de tu pregunta y, si
+            lo permites, tu ubicación aproximada. Guardamos un registro de la consulta (texto, herramientas usadas, tiempos)
+            para limitar el uso diario y mejorar las respuestas.
           </td>
         </tr>
       </tbody>
@@ -90,6 +92,10 @@ import { SITE } from '../site';
       <li>
         <strong>DeepSeek:</strong> procesa las preguntas que haces al asistente para entenderlas y elegir qué datos consultar.
         Le enviamos el texto de la pregunta y, si la incluyes, la ubicación aproximada; no le enviamos tu nombre ni tu correo.
+      </li>
+      <li>
+        <strong>Servicio de transcripción de voz:</strong> convierte tu audio en texto. Es un servidor administrado por
+        nosotros; el audio no se comparte con terceros ni se guarda.
       </li>
       <li><strong>Cloudflare:</strong> protege y entrega el tráfico entre la app y nuestro servidor.</li>
       <li><strong>Nuestro servidor:</strong> la base de datos y las fotos se guardan en servidores que administramos nosotros.</li>
@@ -110,7 +116,8 @@ import { SITE } from '../site';
     <h2>5. Tus derechos</h2>
     <p>
       Puedes pedirnos acceso a tus datos, corregirlos o borrarlos, y retirar permisos como la ubicación desde los ajustes
-      de tu teléfono en cualquier momento. Para borrar tu cuenta sigue los pasos de <a href="/eliminar-cuenta">Eliminar cuenta</a>.
+      de tu teléfono en cualquier momento. Para borrar tu cuenta usa <strong>Ajustes → Eliminar mi cuenta</strong> dentro de la app (se borra al instante) o
+      sigue los pasos de <a href="/eliminar-cuenta">Eliminar cuenta</a>.
       Respondemos en un plazo máximo de 30 días.
     </p>
 

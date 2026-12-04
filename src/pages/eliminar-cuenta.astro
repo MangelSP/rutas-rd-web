@@ -13,7 +13,13 @@ const body = encodeURIComponent(
     <h1>Eliminar tu cuenta de Rutas RD</h1>
     <p class="meta">App: Rutas RD · Desarrollador: {SITE.company}</p>
 
-    <h2>Cómo pedirlo</h2>
+    <h2>Desde la app (más rápido)</h2>
+    <p>
+      Abre Rutas RD, ve a <strong>Ajustes → Eliminar mi cuenta</strong> y confirma. La cuenta y los datos de abajo se borran
+      en el momento. La opción aparece cuando has iniciado sesión.
+    </p>
+
+    <h2>Si ya no tienes la app: por correo</h2>
     <ol>
       <li>
         Envía un correo a <a href={`mailto:${SITE.email}?subject=${subject}&body=${body}`}>{SITE.email}</a> con el asunto

@@ -12,6 +12,6 @@ export const SITE = {
   appStoreUrl: '',
   playStoreUrl: '',
   /** Video de demostración (MP4 en public/ o URL). Vacío = se muestra "Próximamente". */
-  demoVideoUrl: '',
-  demoPosterUrl: '',
+  demoVideoUrl: '/videos/rutasrd-demo-16x9.mp4',
+  demoPosterUrl: '/videos/rutasrd-demo-poster.jpg',
 };

@@ -68,6 +68,34 @@ const hasStores = Boolean(SITE.appStoreUrl || SITE.playStoreUrl);
     </div>
   </section>
 
+  <section id="en-accion" class="band">
+    <div class="container">
+      <p class="eyebrow" data-reveal>En acción</p>
+      <h2 data-reveal>Míralo en tu teléfono</h2>
+      <p class="lead" data-reveal>Mismo mapa, mismas rutas, en iPhone y en Android.</p>
+      <div class="phones">
+        <figure class="phone" data-reveal>
+          <video autoplay muted loop playsinline preload="metadata" poster="/videos/rutasrd-hero-poster.jpg" aria-label="Rutas RD en movimiento">
+            <source src="/videos/rutasrd-hero-loop.mp4" type="video/mp4" />
+          </video>
+          <figcaption>Todas las rutas en un mapa</figcaption>
+        </figure>
+        <figure class="phone" data-reveal>
+          <video controls playsinline preload="none" poster="/videos/rutasrd-reel-ios-poster.jpg">
+            <source src="/videos/rutasrd-reel-ios-9x16.mp4" type="video/mp4" />
+          </video>
+          <figcaption>En iPhone</figcaption>
+        </figure>
+        <figure class="phone" data-reveal>
+          <video controls playsinline preload="none" poster="/videos/rutasrd-reel-android-poster.jpg">
+            <source src="/videos/rutasrd-reel-android-9x16.mp4" type="video/mp4" />
+          </video>
+          <figcaption>En Android</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
   <section id="funciones">
     <div class="container">
       <p class="eyebrow">Funciones</p>
@@ -209,5 +237,12 @@ const hasStores = Boolean(SITE.appStoreUrl || SITE.playStoreUrl);
     display: grid; place-items: center; width: 72px; height: 72px; border-radius: 999px; margin-bottom: 0.5rem;
     background: var(--primary); color: var(--on-primary); font-size: 1.6rem; padding-left: 6px;
   }
+  .phones { display: flex; flex-wrap: wrap; justify-content: center; gap: 2rem; margin-top: 2.5rem; }
+  .phone { margin: 0; width: min(100%, 260px); text-align: center; }
+  .phone video {
+    width: 100%; aspect-ratio: 9 / 19.5; object-fit: cover; display: block; background: #000;
+    border-radius: 28px; border: 6px solid var(--ink); box-shadow: var(--shadow);
+  }
+  .phone figcaption { color: var(--muted); margin-top: 0.75rem; font-weight: 600; }
   .demo figcaption { text-align: center; color: var(--muted); margin-top: 0.75rem; }
 </style>
