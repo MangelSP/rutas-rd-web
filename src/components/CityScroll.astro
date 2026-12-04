@@ -14,7 +14,7 @@ const steps = [
   {
     eyebrow: 'Rutas',
     title: 'Ida y vuelta, por donde pasa de verdad',
-    text: 'Carritos, guaguas, voladoras, OMSA y Metro en un solo mapa, con la esquina exacta donde se coge el carro.',
+    text: 'Carritos, guaguas, voladoras, OMSA, Metro y Teleférico en un solo mapa, con sus estaciones y la esquina exacta donde se coge el carro.',
   },
   {
     eyebrow: 'Pasaje y tiempo',
@@ -36,6 +36,8 @@ const steps = [
       <span class="chip-badge">K9</span> RD$35 · ~25 min
     </div>
     <div class="chip chip-alert" data-anchor="alert" aria-hidden="true">⚠️ Robos reportados · 8–10 p. m.</div>
+    <div class="chip chip-metro" data-anchor="metro" aria-hidden="true"><span class="chip-badge">M</span> Estación del Metro</div>
+    <div class="chip chip-tele" data-anchor="tele" aria-hidden="true"><span class="chip-badge">T</span> Teleférico</div>
     <div class="progress" aria-hidden="true">
       {steps.map((_, i) => <span data-dot={i}></span>)}
     </div>
@@ -92,6 +94,8 @@ const steps = [
     opacity: 0; transition: opacity 0.4s ease; will-change: transform; pointer-events: none;
   }
   .chip.is-visible { opacity: 1; }
+  .chip-metro .chip-badge { background: var(--metro); }
+  .chip-tele .chip-badge { background: var(--teleferico); }
   .chip-alert { background: color-mix(in srgb, var(--danger) 14%, var(--surface)); }
   .chip-badge {
     display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px;
@@ -132,6 +136,8 @@ const steps = [
     const chips = {
       fare: root.querySelector<HTMLElement>('[data-anchor="fare"]')!,
       alert: root.querySelector<HTMLElement>('[data-anchor="alert"]')!,
+      metro: root.querySelector<HTMLElement>('[data-anchor="metro"]')!,
+      tele: root.querySelector<HTMLElement>('[data-anchor="tele"]')!,
     };
 
     // Paso activo: también funciona sin WebGL.
@@ -222,6 +228,128 @@ const steps = [
       }),
     );
 
+    // Metro elevado sobre la calle x = -10, con pilares, estaciones y dos trenes (uno por sentido).
+    const METRO_X = -10;
+    const METRO_Y = 5;
+    const metroMat = new THREE.MeshStandardMaterial({ roughness: 0.5, emissiveIntensity: 0.25 });
+    const viaductMat = new THREE.MeshStandardMaterial({ roughness: 0.8 });
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.6, 130), viaductMat);
+    deck.position.set(METRO_X, METRO_Y - 0.3, 0);
+    scene.add(deck);
+    const railStripe = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.18, 130), metroMat);
+    railStripe.position.set(METRO_X, METRO_Y - 0.55, 0);
+    scene.add(railStripe);
+    const pillarGeo = new THREE.BoxGeometry(0.9, METRO_Y - 0.6, 0.9);
+    pillarGeo.translate(0, (METRO_Y - 0.6) / 2, 0);
+    const pillarZ: number[] = [];
+    for (let z = -60; z <= 60; z += 8) pillarZ.push(z);
+    const pillars = new THREE.InstancedMesh(pillarGeo, viaductMat, pillarZ.length);
+    pillarZ.forEach((z, i) => pillars.setMatrixAt(i, m.makeTranslation(METRO_X, 0, z)));
+    scene.add(pillars);
+    const stationMat = new THREE.MeshStandardMaterial({ roughness: 0.6 });
+    const metroStations = [-28, 15, 48];
+    for (const z of metroStations) {
+      const st = new THREE.Group();
+      const platform = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.5, 10), stationMat);
+      platform.position.y = METRO_Y - 0.25;
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.3, 10.6), metroMat);
+      roof.position.y = METRO_Y + 2.6;
+      const postGeo = new THREE.BoxGeometry(0.25, 2.6, 0.25);
+      for (const [px, pz] of [[-3, -4.8], [3, -4.8], [-3, 4.8], [3, 4.8]]) {
+        const post = new THREE.Mesh(postGeo, stationMat);
+        post.position.set(px, METRO_Y + 1.3, pz);
+        st.add(post);
+      }
+      // Torre de escaleras hasta la calle.
+      const stairs = new THREE.Mesh(new THREE.BoxGeometry(2.2, METRO_Y, 2.2), stationMat);
+      stairs.position.set(3.4, METRO_Y / 2, 0);
+      st.add(platform, roof, stairs);
+      st.position.set(METRO_X, 0, z);
+      scene.add(st);
+    }
+    const trainCarGeo = new THREE.BoxGeometry(1.3, 1.3, 4);
+    trainCarGeo.translate(0, 0.65, 0);
+    const trains = [0, 1].map((k) => {
+      const g = new THREE.Group();
+      for (let c = 0; c < 3; c++) {
+        const car = new THREE.Mesh(trainCarGeo, metroMat);
+        car.position.z = (c - 1) * 4.3;
+        g.add(car);
+      }
+      g.position.set(METRO_X + (k ? 0.8 : -0.8), METRO_Y, 0);
+      scene.add(g);
+      return { g, t: k * 0.5, dir: k ? -1 : 1 };
+    });
+
+    // Teleférico: torres, un cable con su curva y cabinas colgando en ambos sentidos.
+    const TELE_H = 13;
+    const teleMat = new THREE.MeshStandardMaterial({ roughness: 0.45, emissiveIntensity: 0.3 });
+    const cableMat = new THREE.MeshBasicMaterial();
+    const towers = [new THREE.Vector3(24, 0, -60), new THREE.Vector3(36, 0, -46), new THREE.Vector3(48, 0, -32), new THREE.Vector3(60, 0, -20)];
+    const cablePts = (offset: number) => {
+      const pts: THREE.Vector3[] = [];
+      for (let i = 0; i < towers.length - 1; i++) {
+        const a = towers[i], b = towers[i + 1];
+        for (let j = 0; j < 12; j++) {
+          const u = j / 12;
+          const pt = a.clone().lerp(b, u);
+          pt.y = TELE_H - Math.sin(Math.PI * u) * 1.6; // comba del cable
+          pts.push(pt);
+        }
+      }
+      pts.push(towers[towers.length - 1].clone().setY(TELE_H));
+      const dir = towers[towers.length - 1].clone().sub(towers[0]).normalize();
+      const side = new THREE.Vector3(-dir.z, 0, dir.x).multiplyScalar(offset);
+      return new THREE.CatmullRomCurve3(pts.map((p) => p.add(side)));
+    };
+    const cables = [cablePts(0.9), cablePts(-0.9)];
+    for (const c of cables) scene.add(new THREE.Mesh(new THREE.TubeGeometry(c, 200, 0.09, 4), cableMat));
+    const towerGeo = new THREE.CylinderGeometry(0.35, 0.6, TELE_H, 8);
+    towerGeo.translate(0, TELE_H / 2, 0);
+    const armGeo = new THREE.BoxGeometry(3, 0.3, 0.4);
+    towers.forEach((t, i) => {
+      const end = i === 0 || i === towers.length - 1;
+      const g = new THREE.Group();
+      if (end) {
+        // Estación: edificio con techo de color.
+        const body = new THREE.Mesh(new THREE.BoxGeometry(6, TELE_H - 1, 6), stationMat);
+        body.position.y = (TELE_H - 1) / 2;
+        const top = new THREE.Mesh(new THREE.BoxGeometry(7, 0.6, 7), teleMat);
+        top.position.y = TELE_H;
+        g.add(body, top);
+      } else {
+        const arm = new THREE.Mesh(armGeo, teleMat);
+        arm.position.y = TELE_H;
+        arm.lookAt(new THREE.Vector3(0, TELE_H, 0).add(towers[i + 1].clone().sub(t).normalize()));
+        arm.rotateY(Math.PI / 2);
+        g.add(new THREE.Mesh(towerGeo, stationMat), arm);
+      }
+      g.position.copy(t);
+      scene.add(g);
+    });
+    const cabinGeo = new THREE.BoxGeometry(1.4, 1.3, 1.4);
+    cabinGeo.translate(0, -1.6, 0);
+    const hangerGeo = new THREE.BoxGeometry(0.1, 1, 0.1);
+    hangerGeo.translate(0, -0.5, 0);
+    const cabins = Array.from({ length: 8 }, (_, i) => {
+      const g = new THREE.Group();
+      g.add(new THREE.Mesh(cabinGeo, teleMat), new THREE.Mesh(hangerGeo, cableMat));
+      scene.add(g);
+      return { g, cable: cables[i % 2], t: (i >> 1) / 4 + (i % 2) * 0.12, back: i % 2 === 1 };
+    });
+
+    function updateTransit(dt: number) {
+      for (const tr of trains) {
+        tr.t = (((tr.t + dt * 0.035) % 1) + 1) % 1;
+        const z = -62 + tr.t * 124;
+        tr.g.position.z = tr.dir > 0 ? z : -z;
+      }
+      for (const c of cabins) {
+        c.t = (((c.t + dt * 0.02) % 1) + 1) % 1;
+        c.g.position.copy(c.cable.getPointAt(c.back ? 1 - c.t : c.t));
+      }
+    }
+
     // Paradas y la zona con alerta.
     const pinMat = new THREE.MeshStandardMaterial({ roughness: 0.4 });
     const pinGeo = new THREE.CylinderGeometry(0.25, 0.25, 3, 8);
@@ -235,7 +363,13 @@ const steps = [
       pin.position.copy(s);
       scene.add(pin);
     }
-    const anchors = { fare: P(0, 10).setY(5.2), alert: P(20, -30).setY(3) };
+    const anchors = {
+      fare: P(0, 10).setY(5.2),
+      alert: P(20, -30).setY(3),
+      metro: new THREE.Vector3(METRO_X, METRO_Y + 3.2, 15),
+      tele: towers[1].clone().setY(TELE_H + 1),
+    };
+    const metroAnchorP = new THREE.Vector3(METRO_X, METRO_Y + 3.2, -28);
     const ringMat = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false });
     const ring = new THREE.Mesh(new THREE.RingGeometry(2.2, 3.2, 48), ringMat);
     ring.rotation.x = -Math.PI / 2;
@@ -255,6 +389,15 @@ const steps = [
       }
       cars.forEach((c, i) => (c.mat.color = i % 2 ? color('--ink') : color(c.route.css).lerp(color('--ink'), 0.25)));
       pinMat.color = color('--ink');
+      const metroC = color('--metro');
+      metroMat.color = metroC;
+      metroMat.emissive = metroC;
+      const teleC = color('--teleferico');
+      teleMat.color = teleC;
+      teleMat.emissive = teleC;
+      viaductMat.color = color('--surface').lerp(color('--muted'), 0.35);
+      stationMat.color = color('--surface').lerp(color('--border'), 0.1);
+      cableMat.color = color('--ink').lerp(bg, 0.3);
       ringMat.color = color('--danger');
       hemi.intensity = document.documentElement.dataset.theme === 'dark' ? 0.9 : 1.6;
     }
@@ -269,7 +412,7 @@ const steps = [
     // lookP: móvil vertical (texto abajo → el punto de interés queda arriba).
     const shots = [
       { pos: new THREE.Vector3(0, 78, 82), look: new THREE.Vector3(-14, 0, 4), lookP: new THREE.Vector3(0, 0, 14) },
-      { pos: new THREE.Vector3(-50, 36, 52), look: new THREE.Vector3(-24, 0, 20), lookP: new THREE.Vector3(-12, 0, 26) },
+      { pos: new THREE.Vector3(-42, 46, 44), look: new THREE.Vector3(2, 0, -16), lookP: new THREE.Vector3(6, 0, -6) },
       { pos: new THREE.Vector3(12, 22, 34), look: new THREE.Vector3(-9, 0, 12), lookP: new THREE.Vector3(5, 0, 18) },
       { pos: new THREE.Vector3(40, 38, 4), look: new THREE.Vector3(10, 0, -20), lookP: new THREE.Vector3(20, 0, -18) },
     ];
@@ -314,21 +457,24 @@ const steps = [
     function placeChips() {
       const w = canvas.clientWidth;
       const h = canvas.clientHeight;
-      for (const key of ['fare', 'alert'] as const) {
+      for (const key of ['fare', 'alert', 'metro', 'tele'] as const) {
         const el = chips[key];
-        v.copy(anchors[key]).project(camera);
+        // En móvil el texto va abajo: la etiqueta del Metro se ancla a la estación del fondo (más arriba en pantalla).
+        v.copy(portrait && key === 'metro' ? metroAnchorP : anchors[key]).project(camera);
         // Se mantiene dentro de la pantalla (la etiqueta mide hasta ~260 px).
         const half = Math.min(el.offsetWidth / 2 + 8, w / 2);
         const x = Math.min(Math.max((v.x * 0.5 + 0.5) * w, half), w - half);
         const y = Math.max((-v.y * 0.5 + 0.5) * h, el.offsetHeight * 1.3);
-        const wanted = key === 'fare' ? activeStep === 2 : activeStep === 3;
-        el.classList.toggle('is-visible', wanted && v.z < 1);
+        const wanted = activeStep === { fare: 2, alert: 3, metro: 1, tele: 1 }[key];
+        const onScreen = v.z < 1 && Math.abs(v.x) < 1.15 && Math.abs(v.y) < 1.15;
+        el.classList.toggle('is-visible', wanted && onScreen);
         el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -120%)`;
       }
     }
 
     const tangent = new THREE.Vector3();
     function updateCars(dt: number) {
+      updateTransit(dt);
       for (const c of cars) {
         c.t = (((c.t + dt * c.speed) % 1) + 1) % 1; // siempre en [0, 1)
         const t = c.back ? 1 - c.t : c.t;
