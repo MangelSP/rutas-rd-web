@@ -1,0 +1,15 @@
+{
+  "name": "rutas-rd-web",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Landing page y páginas legales de Rutas RD.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "astro": "^7.4.14"
+  }
+}

@@ -1,0 +1,87 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../site';
+---
+
+<Base title="Términos de uso" description="Condiciones para usar Rutas RD y aportar contenido.">
+  <article class="container doc">
+    <h1>Términos de uso</h1>
+    <p class="meta">Última actualización: {SITE.legalUpdated}</p>
+
+    <h2>1. Aceptación</h2>
+    <p>
+      Al usar Rutas RD aceptas estos términos y la <a href="/privacidad">política de privacidad</a>. Si no estás de acuerdo,
+      no uses la app. Rutas RD la ofrece {SITE.company}.
+    </p>
+
+    <h2>2. Qué es Rutas RD</h2>
+    <p>
+      Una guía informativa del transporte público en la {SITE.country}: rutas, paradas, pasajes, tiempos estimados y alertas.
+      No somos un operador de transporte, no vendemos pasajes y no tenemos relación con los choferes, sindicatos ni empresas
+      que prestan el servicio.
+    </p>
+
+    <h2>3. La información puede no ser exacta</h2>
+    <p>
+      Los recorridos, precios, frecuencias y tiempos provienen de fuentes oficiales, de la comunidad y de cálculos
+      aproximados. Pueden cambiar sin aviso o contener errores. El precio que vale es el que cobra el servicio en el momento.
+      Las alertas de seguridad reflejan reportes de usuarios, no hechos comprobados. Usa la app como orientación y tu propio
+      criterio al moverte.
+    </p>
+    <p>
+      El asistente responde con los datos disponibles en Rutas RD. Si no tiene la información, te lo dirá; aun así, revisa
+      siempre la ruta en el mapa antes de salir.
+    </p>
+
+    <h2>4. Tu cuenta</h2>
+    <p>
+      Puedes usar la app como invitado. Para aportar contenido necesitas iniciar sesión con Google o Apple. Eres responsable
+      de lo que se haga desde tu cuenta. Puedes borrarla cuando quieras (<a href="/eliminar-cuenta">cómo</a>).
+    </p>
+
+    <h2>5. Lo que aportas</h2>
+    <p>Al reportar pasajes, paradas, rutas o incidentes te comprometes a:</p>
+    <ul>
+      <li>Reportar solo lo que viste o viviste, de buena fe.</li>
+      <li>No acusar a personas concretas ni publicar datos personales de terceros (nombres, teléfonos, caras reconocibles).</li>
+      <li>No enviar contenido ilegal, ofensivo, discriminatorio, publicidad ni spam.</li>
+      <li>No manipular precios ni reputaciones con cuentas falsas o reportes repetidos.</li>
+    </ul>
+    <p>
+      Nos das permiso gratuito y no exclusivo para usar, adaptar y mostrar tus aportes dentro de Rutas RD, de forma agregada
+      o anónima. Podemos moderar, editar (por ejemplo, ocultar una placa) o eliminar cualquier aporte, y suspender cuentas que
+      incumplan estas reglas.
+    </p>
+
+    <h2>6. Uso aceptable</h2>
+    <p>
+      No intentes acceder sin permiso a nuestros sistemas, extraer datos de forma masiva, saltarte los límites de uso ni
+      interferir con el servicio.
+    </p>
+
+    <h2>7. Propiedad intelectual</h2>
+    <p>
+      La app, su diseño y su código son de {SITE.company}. Los mapas son de Apple y sus proveedores, con sus propias
+      condiciones.
+    </p>
+
+    <h2>8. Responsabilidad</h2>
+    <p>
+      Rutas RD se ofrece "tal cual", sin garantías de disponibilidad o exactitud. En la medida que permita la ley, no somos
+      responsables de daños derivados del uso de la información, retrasos, cobros distintos a los mostrados ni de incidentes
+      ocurridos durante un viaje.
+    </p>
+
+    <h2>9. Cambios y terminación</h2>
+    <p>
+      Podemos actualizar estos términos; la fecha de arriba indica la versión vigente. Podemos cambiar o dejar de ofrecer
+      funciones. Tú puedes dejar de usar la app en cualquier momento.
+    </p>
+
+    <h2>10. Ley aplicable</h2>
+    <p>
+      Estos términos se rigen por las leyes de la {SITE.country}. Para cualquier duda escríbenos a
+      <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
+    </p>
+  </article>
+</Base>

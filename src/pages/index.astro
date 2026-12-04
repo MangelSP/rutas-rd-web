@@ -1,0 +1,215 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../site';
+
+const modes = [
+  { icon: '🚗', title: 'Carritos y conchos', text: 'Cada ruta con su ida y su vuelta dibujadas en el mapa, y la esquina exacta donde se coge el carro.' },
+  { icon: '🚌', title: 'Guaguas y voladoras', text: 'Recorridos, paradas conocidas y por dónde pasan, aunque no tengan letrero oficial.' },
+  { icon: '🚍', title: 'OMSA y corredores', text: 'Corredores de la 27 de Febrero, la Independencia y más, con su tarifa vigente.' },
+  { icon: '🚇', title: 'Metro y Teleférico', text: 'Estaciones, combinaciones y la tarifa integrada con transbordo.' },
+  { icon: '🛵', title: 'Paradas de motoconcho', text: 'Dónde está la parada más cercana y cuánto cuesta el viaje mínimo.' },
+  { icon: '🛣️', title: 'Interurbanas', text: 'Del Km 9 a Bonao, de Parque Enriquillo a Juan Dolio: terminal, precio y frecuencia.' },
+];
+
+const faq = [
+  { q: '¿Cuánto cuesta la app?', a: 'Nada. Rutas RD es gratis y puedes usarla sin crear cuenta.' },
+  { q: '¿De dónde salen los precios del pasaje?', a: 'De fuentes oficiales cuando existen (OMSA, OPRET, INTRANT) y, para conchos y guaguas, del consenso de la comunidad: un precio cambia cuando varias personas distintas reportan lo mismo en pocos días. Cada pasaje muestra su fuente y hace cuánto se confirmó.' },
+  { q: '¿Necesito cuenta para usarla?', a: 'No. Puedes ver rutas, paradas y pasajes como invitado. Para reportar pasajes, paradas o incidentes entras con Google o Apple.' },
+  { q: '¿El asistente se inventa las rutas?', a: 'No. El asistente solo responde con datos que están en Rutas RD. Si no tenemos una ruta, te lo dice y te invita a registrarla.' },
+  { q: '¿Qué pasa con los reportes de seguridad?', a: 'Se revisan antes de mostrar datos sensibles como placas o fotos, se muestran agrupados por ruta y franja horaria, y caducan a los 45 días.' },
+  { q: '¿En qué ciudades funciona?', a: 'Empezamos por el Gran Santo Domingo y las rutas interurbanas que salen de allí. Vamos sumando más con la ayuda de la comunidad.' },
+];
+
+const hasStores = Boolean(SITE.appStoreUrl || SITE.playStoreUrl);
+---
+
+<Base>
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="pill">Gratis · Hecho en RD 🇩🇴</span>
+        <h1>¿Pa' dónde vas?</h1>
+        <p class="lead">
+          Rutas RD te dice qué concho, guagua, OMSA o Metro coger, cuánto cuesta el pasaje hoy y cuánto vas a tardar.
+          Con datos de la comunidad y alertas para moverte más seguro.
+        </p>
+        <div class="actions">
+          <a class="btn btn-primary" href="#descargar">Descargar la app</a>
+          <a class="btn btn-ghost" href="#funciones">Ver funciones</a>
+        </div>
+      </div>
+      <div class="phone" aria-hidden="true">
+        <div class="phone-screen">
+          <div class="search">¿Pa' dónde vas?</div>
+          <svg class="map" viewBox="0 0 260 300">
+            <rect width="260" height="300" fill="var(--primary-soft)" />
+            <path d="M0 210 L260 150 M60 0 L110 300 M0 80 L260 110" stroke="var(--border)" stroke-width="10" fill="none" />
+            <path d="M30 250 C80 220 90 170 130 150 S200 90 230 50" stroke="var(--primary)" stroke-width="6" fill="none" stroke-linecap="round" />
+            <path d="M40 262 C90 232 100 182 140 162 S210 102 240 62" stroke="var(--accent)" stroke-width="4" fill="none" stroke-dasharray="8 7" stroke-linecap="round" />
+            <circle cx="30" cy="250" r="9" fill="var(--accent)" />
+            <circle cx="230" cy="50" r="9" fill="var(--warning)" />
+          </svg>
+          <div class="sheet">
+            <div class="route-badge">K9</div>
+            <div>
+              <strong>Km 9 → UASD por la 27</strong>
+              <span>Concho · cada 5-10 min</span>
+            </div>
+            <div class="fare">RD$35</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="funciones">
+    <div class="container">
+      <p class="eyebrow">Funciones</p>
+      <h2>Todo el transporte en un solo mapa</h2>
+      <p class="lead">Incluye lo que otras apps no tienen: los carritos, las voladoras y los motoconchos.</p>
+      <div class="grid grid-3" style="margin-top:2rem">
+        {modes.map((m) => (
+          <article class="card">
+            <div class="icon" aria-hidden="true">{m.icon}</div>
+            <h3>{m.title}</h3>
+            <p>{m.text}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="container grid grid-2">
+      <article class="card">
+        <div class="icon" aria-hidden="true">💵</div>
+        <h3>Pasajes al día</h3>
+        <p>
+          Cada precio dice de dónde viene: oficial o confirmado por la comunidad, y hace cuánto. Si un pasaje lleva mucho
+          tiempo sin confirmarse, te lo avisamos.
+        </p>
+      </article>
+      <article class="card">
+        <div class="icon" aria-hidden="true">⏱️</div>
+        <h3>Cuánto vas a tardar</h3>
+        <p>
+          Calculamos el tiempo según el tipo de transporte, la hora y los viajes reales de otros usuarios. Los conchos no
+          tienen horario, así que te damos la frecuencia aproximada.
+        </p>
+      </article>
+      <article class="card">
+        <div class="icon" aria-hidden="true">⚠️</div>
+        <h3>Alertas de seguridad</h3>
+        <p>
+          Si en una ruta se han reportado robos o cobros abusivos a cierta hora, lo verás en la ficha antes de subirte.
+          Las alertas pierden peso con los días y caducan a los 45.
+        </p>
+      </article>
+      <article class="card">
+        <div class="icon" aria-hidden="true">🎙️</div>
+        <h3>Asistente que no inventa</h3>
+        <p>
+          Pregunta con tu voz o escribiendo: "¿cómo llego de Km 9 a la UASD?". Responde solo con los datos de Rutas RD y
+          te enseña la ruta en el mapa.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <section id="comunidad">
+    <div class="container">
+      <p class="eyebrow">Comunidad</p>
+      <h2>La app la hacemos entre todos</h2>
+      <p class="lead">
+        En RD las rutas cambian y los pasajes suben. Con un toque puedes reportar lo que ves en la calle, y cada aporte
+        aprobado suma reputación a tu perfil.
+      </p>
+      <div class="grid grid-3" style="margin-top:2rem">
+        <article class="card"><h3>💵 Pasaje</h3><p>¿Te cobraron otro precio? Repórtalo. Cuando varias personas coinciden, se actualiza.</p></article>
+        <article class="card"><h3>📍 Parada</h3><p>Marca una parada de motoconcho o una esquina donde se coge el carro.</p></article>
+        <article class="card"><h3>🛡️ Seguridad</h3><p>Avisa de un robo o un cobro abusivo. Se revisa antes de publicar datos sensibles.</p></article>
+        <article class="card"><h3>🗺️ Ruta nueva</h3><p>¿Falta tu ruta? Grábala con el GPS mientras viajas y la revisamos.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="descargar" class="band">
+    <div class="container download">
+      <h2>Descarga Rutas RD</h2>
+      <p class="lead">
+        {hasStores ? 'Disponible para iPhone y Android.' : 'Muy pronto en App Store y Google Play.'}
+      </p>
+      <div class="actions">
+        {SITE.appStoreUrl ? (
+          <a class="btn btn-primary" href={SITE.appStoreUrl}> App Store</a>
+        ) : (
+          <span class="btn btn-ghost" aria-disabled="true"> App Store · Próximamente</span>
+        )}
+        {SITE.playStoreUrl ? (
+          <a class="btn btn-primary" href={SITE.playStoreUrl}>▶ Google Play</a>
+        ) : (
+          <span class="btn btn-ghost" aria-disabled="true">▶ Google Play · Próximamente</span>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="container faq">
+      <p class="eyebrow">Preguntas frecuentes</p>
+      <h2>Lo que más nos preguntan</h2>
+      {faq.map((f) => (
+        <details class="card">
+          <summary>{f.q}</summary>
+          <p>{f.a}</p>
+        </details>
+      ))}
+      <p style="margin-top:1.5rem">¿Otra duda? Escríbenos a <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { padding: 3.5rem 0 4rem; }
+  .hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 3rem; align-items: center; }
+  .hero h1 { margin-top: 1rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
+  .band { background: var(--surface); border-block: 1px solid var(--border); }
+  .band .card { box-shadow: none; background: var(--bg); }
+
+  .phone {
+    justify-self: center; width: min(300px, 100%); aspect-ratio: 9 / 18.5;
+    background: var(--ink); border-radius: 44px; padding: 12px; box-shadow: var(--shadow);
+  }
+  .phone-screen { position: relative; height: 100%; border-radius: 34px; overflow: hidden; background: var(--bg); }
+  .map { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .search {
+    position: absolute; z-index: 1; top: 18px; left: 14px; right: 14px; padding: 12px 16px;
+    background: var(--surface); border-radius: 999px; color: var(--muted); font-size: 0.9rem; box-shadow: var(--shadow);
+  }
+  .sheet {
+    position: absolute; left: 10px; right: 10px; bottom: 10px; display: flex; align-items: center; gap: 10px;
+    padding: 14px; background: var(--surface); border-radius: 22px; box-shadow: var(--shadow); font-size: 0.8rem;
+  }
+  .sheet strong { display: block; font-size: 0.85rem; }
+  .sheet span { color: var(--muted); }
+  .route-badge {
+    flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
+    background: var(--primary); color: var(--on-primary); font-weight: 800;
+  }
+  .fare { margin-left: auto; font-weight: 800; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+
+  .download { text-align: center; }
+  .download .lead { margin-inline: auto; }
+  .download .actions { justify-content: center; }
+
+  .faq { max-width: 820px; }
+  .faq details { margin-top: 0.75rem; padding: 1.1rem 1.3rem; box-shadow: none; }
+  .faq summary { cursor: pointer; font-weight: 700; }
+  .faq details p { margin-top: 0.6rem; }
+
+  @media (max-width: 860px) {
+    .hero-grid { grid-template-columns: 1fr; }
+    .phone { width: min(260px, 80%); }
+  }
+</style>

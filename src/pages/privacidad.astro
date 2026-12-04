@@ -1,0 +1,135 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../site';
+---
+
+<Base title="Política de privacidad" description="Qué datos recoge Rutas RD, para qué los usa y cómo puedes borrarlos.">
+  <article class="container doc">
+    <h1>Política de privacidad</h1>
+    <p class="meta">Última actualización: {SITE.legalUpdated}</p>
+
+    <p class="note">
+      Resumen: puedes usar Rutas RD sin cuenta. Solo pedimos tu ubicación mientras usas la app, no vendemos tus datos y
+      puedes pedir que borremos tu cuenta cuando quieras.
+    </p>
+
+    <h2>1. Quiénes somos</h2>
+    <p>
+      Rutas RD es una app de transporte público de la {SITE.country}, desarrollada por {SITE.company} ("nosotros").
+      Para cualquier tema de privacidad escríbenos a <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
+    </p>
+
+    <h2>2. Qué datos recogemos</h2>
+    <table>
+      <thead><tr><th>Dato</th><th>Cuándo</th><th>Para qué</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Identificador de invitado</td>
+          <td>Al abrir la app por primera vez</td>
+          <td>
+            La app genera un código aleatorio y lo guarda en el llavero del teléfono. No sale de ningún dato del hardware
+            (ni IMEI ni número de serie). Sirve para recordar tus favoritos y aplicar límites de uso.
+          </td>
+        </tr>
+        <tr>
+          <td>Cuenta de Google o Apple</td>
+          <td>Solo si inicias sesión</td>
+          <td>
+            Recibimos tu identificador de Google o Apple, tu correo, tu nombre y, con Google, tu foto de perfil. Con Apple
+            puedes ocultar tu correo. Lo usamos para tu perfil, tu reputación y para atribuir tus aportes.
+          </td>
+        </tr>
+        <tr>
+          <td>Ubicación</td>
+          <td>Solo con la app en uso y con tu permiso</td>
+          <td>
+            Para mostrar rutas y paradas cercanas y calcular cómo llegar. Si aceptas, guardamos la duración y distancia de
+            tus viajes (no el recorrido de tu día) para mejorar los tiempos estimados. No seguimos tu ubicación en segundo
+            plano.
+          </td>
+        </tr>
+        <tr>
+          <td>Reportes de pasaje y paradas</td>
+          <td>Cuando reportas</td>
+          <td>Monto, ruta, tipo de pasaje y, si lo envías, el punto en el mapa. Se usan para el consenso de precios.</td>
+        </tr>
+        <tr>
+          <td>Reportes de seguridad</td>
+          <td>Cuando reportas un incidente</td>
+          <td>
+            Tipo de incidente, ruta o lugar, franja horaria y, si decides añadirlos, placa, ficha, color o modelo del vehículo
+            y una foto. Los reportes con placa, ficha o foto los revisa una persona antes de publicarse. A las fotos les
+            quitamos los metadatos (EXIF y GPS). Todo reporte de seguridad caduca a los 45 días.
+          </td>
+        </tr>
+        <tr>
+          <td>Rutas grabadas</td>
+          <td>Si grabas una ruta nueva</td>
+          <td>El trazado GPS de ese viaje concreto, para revisarlo y publicar la ruta (simplificada).</td>
+        </tr>
+        <tr>
+          <td>Preguntas al asistente</td>
+          <td>Cuando usas el asistente</td>
+          <td>
+            El texto de tu pregunta (la voz se convierte a texto en tu propio teléfono) y, si lo permites, tu ubicación
+            aproximada. Guardamos un registro de la consulta (texto, herramientas usadas, tiempos) para limitar el uso diario
+            y mejorar las respuestas.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      No recogemos tus contactos, fotos de la galería (salvo la que tú elijas para un reporte), mensajes ni datos de pago.
+      La app no muestra publicidad ni usa rastreadores publicitarios.
+    </p>
+
+    <h2>3. Con quién compartimos datos</h2>
+    <ul>
+      <li><strong>Apple (MapKit):</strong> muestra los mapas. En iOS el mapa es nativo; en Android se carga MapKit JS.</li>
+      <li><strong>Google y Apple:</strong> verifican tu inicio de sesión cuando eliges entrar con ellos.</li>
+      <li>
+        <strong>DeepSeek:</strong> procesa las preguntas que haces al asistente para entenderlas y elegir qué datos consultar.
+        Le enviamos el texto de la pregunta y, si la incluyes, la ubicación aproximada; no le enviamos tu nombre ni tu correo.
+      </li>
+      <li><strong>Cloudflare:</strong> protege y entrega el tráfico entre la app y nuestro servidor.</li>
+      <li><strong>Nuestro servidor:</strong> la base de datos y las fotos se guardan en servidores que administramos nosotros.</li>
+    </ul>
+    <p>
+      Lo que publicamos en la app (pasajes, paradas, alertas agregadas) no te identifica. No vendemos ni alquilamos tus
+      datos. Solo los entregaríamos a una autoridad si una ley o una orden judicial dominicana nos obliga.
+    </p>
+
+    <h2>4. Cuánto tiempo los guardamos</h2>
+    <ul>
+      <li>Reportes de seguridad: 45 días; después se archivan y dejan de mostrarse.</li>
+      <li>Cuenta y aportes: mientras tengas cuenta. Si la borras, eliminamos tus datos personales y desvinculamos tus aportes.</li>
+      <li>Registro de consultas al asistente y muestras de tiempo de viaje: hasta 12 meses.</li>
+      <li>Sesión de invitado sin uso: hasta 12 meses desde la última vez que abriste la app.</li>
+    </ul>
+
+    <h2>5. Tus derechos</h2>
+    <p>
+      Puedes pedirnos acceso a tus datos, corregirlos o borrarlos, y retirar permisos como la ubicación desde los ajustes
+      de tu teléfono en cualquier momento. Para borrar tu cuenta sigue los pasos de <a href="/eliminar-cuenta">Eliminar cuenta</a>.
+      Respondemos en un plazo máximo de 30 días.
+    </p>
+
+    <h2>6. Seguridad</h2>
+    <p>
+      Todo el tráfico va cifrado (HTTPS). Las sesiones se guardan en el llavero seguro del teléfono (Keychain en iOS,
+      Keystore en Android). Ningún sistema es infalible, pero si ocurre un incidente que afecte tus datos te lo
+      comunicaremos.
+    </p>
+
+    <h2>7. Menores de edad</h2>
+    <p>
+      Rutas RD no está dirigida a menores de 13 años y no recogemos a sabiendas datos de ellos. Si crees que un menor nos ha
+      dado datos, escríbenos y los borraremos.
+    </p>
+
+    <h2>8. Cambios</h2>
+    <p>
+      Si cambiamos esta política, actualizaremos la fecha de arriba y, si el cambio es importante, te avisaremos en la app.
+    </p>
+  </article>
+</Base>

@@ -1,0 +1,69 @@
+---
+import '../styles/global.css';
+import { SITE } from '../site';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description = SITE.tagline } = Astro.props;
+const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name}: conchos, guaguas, OMSA y Metro en una app`;
+const canonical = new URL(Astro.url.pathname, SITE.url).href;
+const year = new Date().getFullYear();
+---
+
+<!doctype html>
+<html lang="es-DO">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#1D5FB8" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content="es_DO" />
+  </head>
+  <body>
+    <a class="skip" href="#contenido">Saltar al contenido</a>
+    <header class="site-header">
+      <div class="container">
+        <a class="brand" href="/">
+          <img src="/favicon.svg" alt="" width="32" height="32" />
+          {SITE.name}
+        </a>
+        <nav class="nav" aria-label="Principal">
+          <a class="hide-sm" href="/#funciones">Funciones</a>
+          <a class="hide-sm" href="/#comunidad">Comunidad</a>
+          <a href="/soporte">Soporte</a>
+          <a class="btn btn-primary" href="/#descargar">Descargar</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="contenido">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div>
+          <strong>{SITE.name}</strong> · Hecho en {SITE.country}<br />
+          © {year} {SITE.company}
+        </div>
+        <nav aria-label="Legal">
+          <a href="/privacidad">Privacidad</a>
+          <a href="/terminos">Términos</a>
+          <a href="/soporte">Soporte</a>
+          <a href="/eliminar-cuenta">Eliminar cuenta</a>
+          <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

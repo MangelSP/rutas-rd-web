@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../site';
+
+const subject = encodeURIComponent('Eliminar mi cuenta de Rutas RD');
+const body = encodeURIComponent(
+  'Hola, quiero eliminar mi cuenta de Rutas RD y mis datos.\n\nCorreo con el que inicio sesión (Google o Apple): \nCómo inicio sesión (Google / Apple): \n',
+);
+---
+
+<Base title="Eliminar cuenta" description="Cómo pedir que borremos tu cuenta de Rutas RD y tus datos.">
+  <article class="container doc">
+    <h1>Eliminar tu cuenta de Rutas RD</h1>
+    <p class="meta">App: Rutas RD · Desarrollador: {SITE.company}</p>
+
+    <h2>Cómo pedirlo</h2>
+    <ol>
+      <li>
+        Envía un correo a <a href={`mailto:${SITE.email}?subject=${subject}&body=${body}`}>{SITE.email}</a> con el asunto
+        "Eliminar mi cuenta de Rutas RD".
+      </li>
+      <li>Escríbelo desde el mismo correo con el que inicias sesión, o indica ese correo y si entras con Google o con Apple.</li>
+      <li>Te confirmaremos por correo cuando la cuenta y los datos estén borrados, en un plazo máximo de 30 días.</li>
+    </ol>
+    <p>
+      Si entraste con Apple y ocultaste tu correo, escríbenos desde cualquier correo e indica la dirección
+      <em>@privaterelay.appleid.com</em> que aparece en tu perfil de la app.
+    </p>
+
+    <h2>Qué borramos</h2>
+    <ul>
+      <li>Tu cuenta: identificador de Google o Apple, correo, nombre y foto.</li>
+      <li>Tus favoritos, tu reputación y tu historial de puntos.</li>
+      <li>Las sesiones de invitado vinculadas a tu cuenta.</li>
+      <li>Tus muestras de tiempo de viaje y el registro de tus consultas al asistente.</li>
+      <li>Las fotos y los datos de vehículo (placa, ficha) de tus reportes de seguridad.</li>
+    </ul>
+
+    <h2>Qué se conserva</h2>
+    <ul>
+      <li>
+        Los datos ya agregados y anónimos que no te identifican: por ejemplo, un pasaje confirmado por varios usuarios o una
+        parada publicada. Quedan desvinculados de ti.
+      </li>
+      <li>
+        Lo que una ley nos obligue a guardar, durante el tiempo que la ley indique. Hoy no hay ningún dato en ese caso.
+      </li>
+    </ul>
+
+    <h2>Solo quiero borrar algunos datos</h2>
+    <p>
+      También puedes pedirnos que borremos solo tus reportes o tu historial sin cerrar la cuenta. Escríbenos a
+      <a href={`mailto:${SITE.email}`}>{SITE.email}</a> indicando qué quieres borrar.
+    </p>
+    <p>
+      Si solo usaste la app como invitado, basta con desinstalarla: el identificador de invitado se queda en tu teléfono y los
+      datos asociados se borran tras 12 meses sin uso.
+    </p>
+  </article>
+</Base>

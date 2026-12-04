@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../site';
+
+const faq = [
+  { q: 'La app no me muestra rutas cerca', a: 'Revisa que Rutas RD tenga permiso de ubicación "Mientras se usa la app" en los ajustes del teléfono. Si estás en una zona que todavía no cubrimos, puedes sugerir una ruta o una parada desde el botón Reportar.' },
+  { q: 'El pasaje que muestra está mal', a: 'Toca Reportar → Pasaje en la ficha de la ruta e indica lo que te cobraron. Cuando varias personas distintas reportan el mismo precio en pocos días, se actualiza.' },
+  { q: 'No puedo iniciar sesión con Google o Apple', a: 'Comprueba tu conexión y que la fecha y hora del teléfono sean automáticas. Si sigue fallando, escríbenos con el modelo de tu teléfono y el mensaje de error.' },
+  { q: 'Quiero corregir o borrar un reporte que hice', a: 'Escríbenos indicando la ruta y la fecha aproximada del reporte y lo revisamos.' },
+  { q: 'Vi un reporte de seguridad con datos personales', a: 'Escríbenos con la ruta y lo que viste. Revisamos y ocultamos datos personales de terceros lo antes posible.' },
+  { q: 'Quiero borrar mi cuenta', a: 'Sigue los pasos de la página Eliminar cuenta.' },
+];
+---
+
+<Base title="Soporte" description="Ayuda con Rutas RD: preguntas frecuentes y contacto.">
+  <article class="container doc">
+    <h1>Soporte</h1>
+    <p class="lead">¿Algo no funciona o tienes una idea? Escríbenos y te respondemos en 1 a 3 días laborables.</p>
+
+    <p class="note">
+      📧 <a href={`mailto:${SITE.email}?subject=Soporte%20Rutas%20RD`}><strong>{SITE.email}</strong></a><br />
+      Incluye el modelo de tu teléfono, la versión de la app (Perfil → Configuración) y, si puedes, una captura de pantalla.
+    </p>
+
+    <h2>Preguntas frecuentes</h2>
+    {faq.map((f) => (
+      <>
+        <h3>{f.q}</h3>
+        <p>{f.a}</p>
+      </>
+    ))}
+
+    <h2>Más información</h2>
+    <ul>
+      <li><a href="/privacidad">Política de privacidad</a></li>
+      <li><a href="/terminos">Términos de uso</a></li>
+      <li><a href="/eliminar-cuenta">Eliminar cuenta y datos</a></li>
+    </ul>
+  </article>
+</Base>
