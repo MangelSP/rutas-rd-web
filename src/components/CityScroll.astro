@@ -256,10 +256,10 @@ const steps = [
       cars.forEach((c, i) => (c.mat.color = i % 2 ? color('--ink') : color(c.route.css).lerp(color('--ink'), 0.25)));
       pinMat.color = color('--ink');
       ringMat.color = color('--danger');
-      hemi.intensity = matchMedia('(prefers-color-scheme: dark)').matches ? 0.9 : 1.6;
+      hemi.intensity = document.documentElement.dataset.theme === 'dark' ? 0.9 : 1.6;
     }
     applyTheme();
-    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+    document.addEventListener('themechange', () => {
       applyTheme();
       draw();
     });
