@@ -87,7 +87,7 @@ import { SITE } from '../site';
 
     <h2>3. Con quién compartimos datos</h2>
     <ul>
-      <li><strong>Apple (MapKit):</strong> muestra los mapas. En iOS el mapa es nativo; en Android se carga MapKit JS.</li>
+      <li><strong>Apple (MapKit):</strong> muestra los mapas. En iPhone y en Android se carga MapKit JS.</li>
       <li><strong>Google y Apple:</strong> verifican tu inicio de sesión cuando eliges entrar con ellos.</li>
       <li>
         <strong>DeepSeek:</strong> procesa las preguntas que haces al asistente para entenderlas y elegir qué datos consultar.
@@ -96,6 +96,10 @@ import { SITE } from '../site';
       <li>
         <strong>Servicio de transcripción de voz:</strong> convierte tu audio en texto. Es un servidor administrado por
         nosotros; el audio no se comparte con terceros ni se guarda.
+      </li>
+      <li>
+        <strong>Filtro automático de spam:</strong> el texto libre de un reporte de seguridad lo analiza un clasificador
+        en un servidor administrado por nosotros, para dejar en revisión lo que parezca spam. No se comparte con terceros.
       </li>
       <li><strong>Cloudflare:</strong> protege y entrega el tráfico entre la app y nuestro servidor.</li>
       <li><strong>Nuestro servidor:</strong> la base de datos y las fotos se guardan en servidores que administramos nosotros.</li>
