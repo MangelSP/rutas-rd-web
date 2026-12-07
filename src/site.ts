@@ -4,7 +4,7 @@ export const SITE = {
   tagline: 'El transporte público dominicano, claro y al día.',
   url: 'https://rutas.corewavesolutionstech.lat',
   company: 'CoreWave Solutions',
-  email: 'soporte@corewavesolutionstech.lat',
+  email: 'corewave.solutions.tech@gmail.com',
   country: 'República Dominicana',
   /** Fecha de la última revisión de los textos legales. */
   legalUpdated: '6 de diciembre de 2026',
