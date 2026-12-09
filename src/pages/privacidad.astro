@@ -49,6 +49,15 @@ import { SITE } from '../site';
           </td>
         </tr>
         <tr>
+          <td>Avisos de robo cerca de ti (iPhone)</td>
+          <td>Solo si los activas en Ajustes</td>
+          <td>
+            Guardamos el identificador de notificaciones que Apple asigna a la app en tu teléfono, el idioma y la ubicación
+            aproximada (unos 100 metros) de la última vez que abriste la app. Sirven únicamente para enviarte avisos de
+            robos reportados cerca. No seguimos tu ubicación en segundo plano.
+          </td>
+        </tr>
+        <tr>
           <td>Reportes de pasaje y paradas</td>
           <td>Cuando reportas</td>
           <td>Monto, ruta, tipo de pasaje y, si lo envías, el punto en el mapa. Se usan para el consenso de precios.</td>
@@ -88,6 +97,10 @@ import { SITE } from '../site';
     <h2>3. Con quién compartimos datos</h2>
     <ul>
       <li><strong>Apple (MapKit):</strong> muestra los mapas. En iPhone y en Android se carga MapKit JS.</li>
+      <li>
+        <strong>Apple (notificaciones push):</strong> entrega los avisos de robo si los activas. Recibe el identificador de
+        notificaciones y el aviso, con el punto del robo; no recibe tu nombre, tu correo ni tu ubicación guardada.
+      </li>
       <li><strong>Google y Apple:</strong> verifican tu inicio de sesión cuando eliges entrar con ellos.</li>
       <li>
         <strong>DeepSeek:</strong> procesa las preguntas que haces al asistente para entenderlas y elegir qué datos consultar.
@@ -114,6 +127,10 @@ import { SITE } from '../site';
       <li>Reportes de seguridad: 45 días; después se archivan y dejan de mostrarse.</li>
       <li>Cuenta y aportes: mientras tengas cuenta. Si la borras, eliminamos tus datos personales y desvinculamos tus aportes.</li>
       <li>Registro de consultas al asistente y muestras de tiempo de viaje: hasta 12 meses.</li>
+      <li>
+        Datos de los avisos de robo: hasta que los desactives o borres tu cuenta, o 90 días sin actualizarse (la app los
+        actualiza al abrirla).
+      </li>
       <li>Sesión de invitado sin uso: hasta 12 meses desde la última vez que abriste la app.</li>
     </ul>
 

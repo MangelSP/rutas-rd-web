@@ -7,7 +7,7 @@ export const SITE = {
   email: 'corewave.solutions.tech@gmail.com',
   country: 'República Dominicana',
   /** Fecha de la última revisión de los textos legales. */
-  legalUpdated: '6 de diciembre de 2026',
+  legalUpdated: '8 de diciembre de 2026',
   /** Se rellenan cuando la app esté publicada en las tiendas. */
   appStoreUrl: '',
   playStoreUrl: '',
