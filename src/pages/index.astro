@@ -222,13 +222,11 @@ const hasStores = Boolean(SITE.appStoreUrl || SITE.playStoreUrl);
     <div class="container download">
       <h2>Descarga Rutas RD</h2>
       <p class="lead">
-        {hasStores ? 'Disponible para iPhone y Android.' : 'Muy pronto en App Store y Google Play. Mientras tanto, prueba la beta en tu iPhone con TestFlight.'}
+        {hasStores ? 'Disponible para iPhone y Android.' : 'Muy pronto en App Store y Google Play.'}
       </p>
       <div class="actions">
         {SITE.appStoreUrl ? (
           <a class="btn btn-primary" href={SITE.appStoreUrl}> App Store</a>
-        ) : SITE.testflightUrl ? (
-          <a class="btn btn-primary" href={SITE.testflightUrl} target="_blank" rel="noopener"> Probar en iPhone · TestFlight</a>
         ) : (
           <span class="btn btn-ghost" aria-disabled="true"> App Store · Próximamente</span>
         )}
