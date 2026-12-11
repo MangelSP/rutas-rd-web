@@ -13,5 +13,10 @@ export const SITE = {
   playStoreUrl: '',
   /** Video de demostración (MP4 en public/ o URL). Vacío = se muestra "Próximamente". */
   demoVideoUrl: '/videos/rutasrd-demo-16x9.mp4',
+  /** App web (Flutter Web, sin iniciar sesión). Mientras esté vacío, «Probar» lleva a la prueba ligera (/prueba). */
+  webAppUrl: '',
   demoPosterUrl: '/videos/rutasrd-demo-poster.jpg',
 };
+
+/** Destino del botón «Probar en la web». */
+export const WEB_APP_HREF = SITE.webAppUrl || '/prueba';
