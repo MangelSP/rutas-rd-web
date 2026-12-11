@@ -4,6 +4,8 @@
  * mientras el texto de cada paso entra. Sin WebGL o con "reducir movimiento" se queda
  * como una escena fija y el texto se lee igual.
  */
+import { WEB_APP_HREF } from '../site';
+
 const steps = [
   {
     eyebrow: 'Gratis · Hecho en RD 🇩🇴',
@@ -54,6 +56,7 @@ const steps = [
             {s.cta && (
               <div class="actions">
                 <a class="btn btn-primary" href="#descargar">Descargar la app</a>
+                <a class="btn btn-ghost" href={WEB_APP_HREF}>Usar en la web, sin cuenta</a>
                 <a class="btn btn-ghost" href="#como-funciona">Cómo funciona</a>
               </div>
             )}
