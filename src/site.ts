@@ -14,7 +14,7 @@ export const SITE = {
   /** Video de demostración (MP4 en public/ o URL). Vacío = se muestra "Próximamente". */
   demoVideoUrl: '/videos/rutasrd-demo-16x9.mp4',
   /** App web (Flutter Web, sin iniciar sesión). Mientras esté vacío, «Probar» lleva a la prueba ligera (/prueba). */
-  webAppUrl: 'https://app.rutas.corewavesolutionstech.lat',
+  webAppUrl: '',
   demoPosterUrl: '/videos/rutasrd-demo-poster.jpg',
 };
 
