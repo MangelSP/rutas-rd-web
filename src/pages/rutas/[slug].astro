@@ -1,0 +1,47 @@
+---
+import Base from '../../layouts/Base.astro';
+import { RUTAS, modo, paraMapa } from '../../lib/red';
+
+export function getStaticPaths() {
+  return RUTAS.filter((r) => r.variants.some((v) => (v.geometry?.coordinates.length ?? 0) > 1)).map((r) => ({ params: { slug: r.slug }, props: { r } }));
+}
+const { r } = Astro.props;
+const m = modo(r.mode);
+const mapa = paraMapa([r])[0];
+const paradas = r.variants[0]?.stops ?? [];
+const url = new URL(`/rutas/${r.slug}`, Astro.site ?? 'https://rutas.corewavesolutionstech.lat').href;
+const desc = `${r.name}: ${m.label.toLowerCase()} en ${r.city}. Recorrido${paradas.length ? ', ' + paradas.length + ' paradas' : ''} y cómo llegar, en Rutas RD.`;
+---
+
+<Base title={r.name} description={desc}>
+  <section class="prueba">
+    <div class="container">
+      <p class="eyebrow"><a href="/rutas">Rutas</a> · {m.icon} {m.label}</p>
+      <h1>{r.name}</h1>
+      <p class="lead">{r.city}{r.operator ? ` · ${r.operator}` : ''}{r.variants.length ? ' · ' + r.variants.map((v) => (v.headsign ?? v.direction)).join(' / ') : ''}</p>
+      <div id="mapa" style="height: 420px; border-radius: var(--radius); border: 1px solid var(--border); overflow: hidden; margin: 1rem 0"></div>
+      {paradas.length > 0 && (
+        <>
+          <h2>Paradas</h2>
+          <ol>{paradas.map((s) => <li>{s.name}</li>)}</ol>
+        </>
+      )}
+      <p>El pasaje y la frecuencia los confirma la comunidad en la app.</p>
+      <div class="p-acc">
+        <a class="btn btn-primary" href={`/prueba#${r.slug}`}>Verla en el mapa</a>
+        <button class="btn btn-ghost" type="button" id="compartir">Compartir</button>
+        <a class="btn btn-ghost" href="/#descargar">Descargar la app</a>
+        <span class="p-aviso" id="aviso" role="status"></span>
+      </div>
+    </div>
+  </section>
+  <script define:vars={{ mapa, url, nombre: r.name }} is:inline>window.__R__ = { mapa, url, nombre };</script>
+  <script>
+    import { crearMapa, dibujar, compartir, type RutaMapa } from '../../scripts/mapa';
+    const d = (window as unknown as { __R__: { mapa: RutaMapa; url: string; nombre: string } }).__R__;
+    const map = crearMapa(document.getElementById('mapa')!);
+    const capa = dibujar(map, [d.mapa]);
+    if (capa.getLayers().length) map.fitBounds(capa.getBounds().pad(0.2));
+    document.getElementById('compartir')!.addEventListener('click', () => compartir(d.nombre + ' · Rutas RD', d.url, document.getElementById('aviso')));
+  </script>
+</Base>

@@ -1,0 +1,27 @@
+---
+import Base from '../../layouts/Base.astro';
+import { RUTAS, modo } from '../../lib/red';
+const lista = RUTAS.filter((r) => r.variants.some((v) => (v.geometry?.coordinates.length ?? 0) > 1));
+---
+
+<Base title="Rutas de transporte público" description="Rutas de conchos, guaguas, Metro y Teleférico en República Dominicana: recorrido, paradas y cómo llegar.">
+  <section class="prueba">
+    <div class="container">
+      <p class="eyebrow">Rutas</p>
+      <h1>Rutas de transporte público en República Dominicana</h1>
+      <p class="lead">Cada ruta con su recorrido y sus paradas. <a href="/prueba">Míralas en el mapa</a>.</p>
+      <ul class="r-lista">
+        {lista.map((r) => (
+          <li><a href={`/rutas/${r.slug}`}><span class="p-dot" style={`background:${modo(r.mode).color}`}></span><strong>{r.name}</strong><small>{modo(r.mode).icon} {modo(r.mode).label} · {r.city}</small></a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style is:global>
+  .r-lista { list-style: none; padding: 0; margin: 1.5rem 0 0; display: grid; gap: 0.6rem; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+  .r-lista a { display: grid; grid-template-columns: auto 1fr; gap: 0.2rem 0.6rem; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.8rem 1rem; color: var(--ink); text-decoration: none; }
+  .r-lista a:hover { border-color: var(--primary); }
+  .r-lista small { grid-column: 2; color: var(--muted); }
+</style>
