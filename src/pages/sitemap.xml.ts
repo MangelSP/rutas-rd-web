@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
+import { RUTAS } from '../lib/red';
 
-const paths = ['/', '/privacidad', '/terminos', '/soporte', '/eliminar-cuenta'];
+const paths = ['/', '/prueba', '/rutas', ...RUTAS.filter((r) => r.variants.some((v) => (v.geometry?.coordinates.length ?? 0) > 1)).map((r) => `/rutas/${r.slug}`), '/privacidad', '/terminos', '/soporte', '/eliminar-cuenta'];
 
 export const GET: APIRoute = ({ site }) => {
   const urls = paths.map((p) => `  <url><loc>${new URL(p, site).href}</loc></url>`).join('\n');

@@ -1,0 +1,140 @@
+---
+import Base from '../layouts/Base.astro';
+import { MODOS, RUTAS, GENERADO, paraMapa } from '../lib/red';
+
+const rutas = paraMapa(RUTAS.filter((r) => r.variants.some((v) => (v.geometry?.coordinates.length ?? 0) > 1)));
+const modos = [...new Set(rutas.map((r) => r.mode))];
+---
+
+<Base title="Prueba Rutas RD en la web" description="Explora en tu navegador las rutas de conchos, guaguas, Metro y Teleférico de Rutas RD, sin instalar nada.">
+  <section class="prueba">
+    <div class="container">
+      <p class="eyebrow">Prueba en la web</p>
+      <h1>Explora las rutas sin instalar nada</h1>
+      <p class="lead">Una muestra de Rutas RD en tu navegador: mira el recorrido de cada ruta, sus paradas y compártela. Para buscar de A a B, reportar y usar el mapa completo, baja la app.</p>
+
+      <div class="p-grid">
+        <aside class="p-panel">
+          <label class="sr-only" for="q">Buscar ruta</label>
+          <input id="q" type="search" placeholder="Busca una ruta o ciudad…" autocomplete="off" />
+          <div class="p-chips" id="chips">
+            <button type="button" class="chip on" data-m="">Todas</button>
+            {modos.map((m) => <button type="button" class="chip" data-m={m}>{MODOS[m]?.icon ?? '🚏'} {MODOS[m]?.label ?? m}</button>)}
+          </div>
+          <ul class="p-list" id="lista"></ul>
+          <p class="p-nota">Datos de la red publicada al {new Date(GENERADO).toLocaleDateString('es-DO', { day: 'numeric', month: 'long', year: 'numeric' })}. La app tiene más rutas y se actualiza a diario.</p>
+        </aside>
+        <div class="p-mapa">
+          <div id="mapa" role="application" aria-label="Mapa de rutas"></div>
+          <div class="p-ficha" id="ficha" hidden></div>
+        </div>
+      </div>
+
+      <div class="p-cta">
+        <strong>¿Te gustó?</strong> Con la app tienes todo el mapa, búsqueda de A a B, avisos de llegada y reportes.
+        <a class="btn btn-primary" href="/#descargar">Descargar la app</a>
+      </div>
+    </div>
+  </section>
+
+  <script define:vars={{ rutas }} is:inline>window.__RUTAS__ = rutas;</script>
+  <script>
+    import { crearMapa, dibujar, compartir, type RutaMapa } from '../scripts/mapa';
+    import type L from 'leaflet';
+    const rutas: RutaMapa[] = (window as unknown as { __RUTAS__: RutaMapa[] }).__RUTAS__;
+    const iconos: Record<string, string> = { concho: '🚗', guagua: '🚌', interurbana: '🛣️', metro: '🚇', teleferico: '🚡', omsa: '🚍' };
+    const map = crearMapa(document.getElementById('mapa')!);
+    const lista = document.getElementById('lista')!;
+    const ficha = document.getElementById('ficha')!;
+    const q = document.getElementById('q') as HTMLInputElement;
+    let modo = '';
+    let sel = '';
+    let capa: L.FeatureGroup | null = null;
+
+    const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    const visibles = () => rutas.filter((r) => (!modo || r.mode === modo) && norm(r.name + ' ' + r.city).includes(norm(q.value)));
+
+    function pintar() {
+      const vis = visibles();
+      capa?.remove();
+      capa = dibujar(map, vis, { resaltar: sel || undefined, alClick: (s) => elegir(s) });
+      if (vis.length && capa.getLayers().length) map.fitBounds(capa.getBounds().pad(0.15), { maxZoom: 15 });
+      lista.innerHTML = vis.length ? '' : '<li class="p-vacio">No hay rutas con ese filtro.</li>';
+      for (const r of vis) {
+        const li = document.createElement('li');
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'p-item' + (r.slug === sel ? ' on' : '');
+        b.innerHTML = `<span class="p-dot" style="background:${r.color}"></span><span><strong></strong><small></small></span>`;
+        b.querySelector('strong')!.textContent = r.name;
+        b.querySelector('small')!.textContent = `${iconos[r.mode] ?? '🚏'} ${r.city}`;
+        b.addEventListener('click', () => elegir(r.slug));
+        li.appendChild(b);
+        lista.appendChild(li);
+      }
+    }
+
+    function elegir(slug: string) {
+      sel = slug;
+      const r = rutas.find((x) => x.slug === slug)!;
+      capa?.remove();
+      capa = dibujar(map, [r], { resaltar: slug });
+      if (capa.getLayers().length) map.fitBounds(capa.getBounds().pad(0.2), { maxZoom: 15 });
+      const url = new URL(`/rutas/${r.slug}`, location.origin).href;
+      ficha.hidden = false;
+      ficha.innerHTML = '<h2></h2><p class="p-sub"></p><ul></ul><div class="p-acc"><a class="btn btn-primary" href="">Ver ficha</a><button class="btn btn-ghost" type="button">Compartir</button><button class="btn btn-ghost" type="button" data-todas>Ver todas</button></div><span class="p-aviso" role="status"></span>';
+      ficha.querySelector('h2')!.textContent = r.name;
+      ficha.querySelector('.p-sub')!.textContent = `${r.city} · ${r.variants.map((v) => (v.headsign ?? v.direction) + (v.km ? ` (${v.km} km)` : '')).join(' · ')}`;
+      const ul = ficha.querySelector('ul')!;
+      const paradas = r.variants[0]?.stops ?? [];
+      ul.innerHTML = paradas.length ? '' : '<li>Esta ruta aún no tiene paradas registradas.</li>';
+      paradas.forEach((s) => { const li = document.createElement('li'); li.textContent = s[2]; ul.appendChild(li); });
+      (ficha.querySelector('a') as HTMLAnchorElement).href = `/rutas/${r.slug}`;
+      ficha.querySelectorAll('button')[0].addEventListener('click', () => compartir(r.name + ' · Rutas RD', url, ficha.querySelector('.p-aviso')));
+      ficha.querySelector('[data-todas]')!.addEventListener('click', () => { sel = ''; ficha.hidden = true; pintar(); });
+      lista.querySelectorAll('.p-item').forEach((el, i) => el.classList.toggle('on', visibles()[i]?.slug === slug));
+    }
+
+    q.addEventListener('input', () => { sel = ''; ficha.hidden = true; pintar(); });
+    document.getElementById('chips')!.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest('button');
+      if (!b) return;
+      modo = b.dataset.m ?? '';
+      document.querySelectorAll('#chips .chip').forEach((c) => c.classList.toggle('on', c === b));
+      sel = ''; ficha.hidden = true; pintar();
+    });
+    pintar();
+    const hash = location.hash.slice(1);
+    if (hash && rutas.some((r) => r.slug === hash)) elegir(hash);
+  </script>
+</Base>
+
+<style is:global>
+  .prueba { padding: 3rem 0 4rem; }
+  .prueba h1 { margin: 0.2rem 0 0.6rem; }
+  .p-grid { display: grid; grid-template-columns: 320px 1fr; gap: 1rem; margin-top: 1.5rem; align-items: start; }
+  .p-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; display: flex; flex-direction: column; gap: 0.75rem; max-height: 640px; }
+  .p-panel input { width: 100%; padding: 0.7rem 0.9rem; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg); color: var(--ink); font: inherit; }
+  .p-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .chip { border: 1px solid var(--border); background: var(--bg); color: var(--ink); border-radius: 999px; padding: 0.3rem 0.7rem; font: inherit; font-size: 0.85rem; cursor: pointer; }
+  .chip.on { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+  .p-list { list-style: none; margin: 0; padding: 0; overflow: auto; display: flex; flex-direction: column; gap: 0.35rem; min-height: 0; }
+  .p-item { width: 100%; display: flex; gap: 0.6rem; align-items: center; text-align: left; border: 1px solid transparent; background: transparent; color: var(--ink); padding: 0.55rem; border-radius: var(--radius-sm); font: inherit; cursor: pointer; }
+  .p-item:hover, .p-item.on { background: var(--primary-soft); }
+  .p-item strong { display: block; font-size: 0.92rem; }
+  .p-item small { color: var(--muted); }
+  .p-dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+  .p-vacio, .p-nota { color: var(--muted); font-size: 0.85rem; }
+  .p-mapa { position: relative; }
+  #mapa { height: 640px; border-radius: var(--radius); border: 1px solid var(--border); overflow: hidden; z-index: 0; }
+  .p-ficha { position: absolute; left: 12px; bottom: 12px; z-index: 500; max-width: min(360px, calc(100% - 24px)); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.9rem 1rem; box-shadow: var(--shadow); max-height: 60%; overflow: auto; }
+  .p-ficha h2 { font-size: 1.05rem; margin: 0 0 0.2rem; }
+  .p-ficha ul { margin: 0.4rem 0 0.7rem; padding-left: 1.1rem; font-size: 0.9rem; }
+  .p-sub { color: var(--muted); font-size: 0.85rem; margin: 0; }
+  .p-acc { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .p-acc .btn { min-height: 38px; padding: 0 0.9rem; font-size: 0.85rem; }
+  .p-aviso { font-size: 0.8rem; color: var(--muted); }
+  .p-cta { margin-top: 1.5rem; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; background: var(--primary-soft); border-radius: var(--radius); padding: 1rem 1.25rem; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  @media (max-width: 860px) { .p-grid { grid-template-columns: 1fr; } .p-panel { max-height: none; } .p-list { max-height: 220px; } #mapa { height: 420px; } .p-ficha { position: static; max-width: none; margin-top: 0.6rem; max-height: none; } }
+</style>
